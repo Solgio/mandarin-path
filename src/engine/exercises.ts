@@ -156,7 +156,7 @@ export function singleTone(word: Word) {
 }
 
 /** Particles such as 吗 have no tone of their own, and synthetic voices misread them when alone. */
-const isParticle = (word: Word) => singleTone(word) === null && syllables(word.p).length === 1
+export const isParticle = (word: Word) => singleTone(word) === null && syllables(word.p).length === 1
 
 function wordExercise(word: Word, skill: string, key: string, strong: boolean, ctx: Context): Exercise | null {
   const reveal = { hanzi: word.h, p: word.p, en: word.en }

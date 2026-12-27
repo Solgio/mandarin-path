@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { chapters, levels, type Chapter, type Level } from '../content'
 import { passed } from '../engine/memory'
+import { bestMock, MOCK_PASS } from '../engine/mock'
 import { currentLevel, unlocked } from '../engine/session'
 import { useProgress } from '../lib/store'
 import { STEPS } from './Chapter'
@@ -51,6 +52,7 @@ function LevelStop({ level, startOpen }: { level: Level; startOpen: boolean }) {
         <>
           <ol className="sections">
             {own.map((c, i) => <Section key={c.id} chapter={c} number={i + 1} />)}
+            {level.number === 1 && <MockStop />}
           </ol>
           <p className="muted small level-note">
             {taught === Object.keys(level.list).length
@@ -59,6 +61,25 @@ function LevelStop({ level, startOpen }: { level: Level; startOpen: boolean }) {
           </p>
         </>
       )}
+    </li>
+  )
+}
+
+/** The mock test at the end of HSK 1. It is always open, and does not block the way to HSK 2. */
+function MockStop() {
+  const best = bestMock(useProgress())
+  const done = best !== undefined && best >= MOCK_PASS
+  return (
+    <li className={done ? 'done' : 'test'}>
+      <span className="section-dot" aria-hidden="true"><Icon name={done ? 'check' : 'checkpoint'} size={16} /></span>
+      <a className="card path-row" href="#/test">
+        <span>
+          <h2>Mock HSK 1 test</h2>
+          <span className="muted small">
+            {best === undefined ? '40 questions in 35 minutes, like the real one' : `Best result: ${Math.round(best * 200)} of 200 points`}
+          </span>
+        </span>
+      </a>
     </li>
   )
 }

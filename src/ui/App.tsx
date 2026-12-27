@@ -11,6 +11,7 @@ import { stopSpeaking } from '../lib/speech'
 import { ChapterPage } from './Chapter'
 import { Home } from './Home'
 import { Mistakes } from './Mistakes'
+import { MockTest } from './MockTest'
 import { Icon, type IconName } from './icons'
 import { useAudio, Zh } from './parts'
 import { Session } from './Session'
@@ -93,6 +94,8 @@ export function App() {
   if (page === 'review' || page === 'repair' || (page === 'practice' && open && STEPS.includes(step))) {
     return <SessionRoute key={route.join('/')} route={route} />
   }
+  if (page === 'test') return <MockTest />
+
   function toggleMenu() {
     localStorage.setItem(MENU_KEY, folded ? 'open' : 'folded')
     setFolded(!folded)
