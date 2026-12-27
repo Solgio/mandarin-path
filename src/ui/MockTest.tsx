@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  bestMock, buildMock, isRight, MINUTES, MOCK_PASS, mockMistakes, mockScore, PART, recordMock, type Answers, type Question,
+  bestMock, buildMock, characterLexicon, EXAMS, fullMarks, isRight, MOCK_PASS, mockMistakes, mockScore, recordMock,
+  type Answers, type MockLevel, type Question, type Section,
 } from '../engine/mock'
+import { applyCandidate, candidates, pending } from '../engine/ime'
 import { record } from '../engine/memory'
 import { stopSpeaking } from '../lib/speech'
 import { getProgress, update, useProgress } from '../lib/store'
@@ -10,8 +12,9 @@ import { go, Pinyin, PlayButton, useAudio, Zh } from './parts'
 
 /** How often a recording may be heard, as in the real test. */
 const PLAYS = 2
+const SECTION: Record<Section, string> = { listening: 'Listening', reading: 'Reading', writing: 'Writing' }
 
-export function MockTest() {
+export function MockTest({ level }: { level: MockLevel }) {
   const audio = useAudio().on
   const [test, setTest] = useState<Question[] | null>(null)
   const [answers, setAnswers] = useState<Answers | null>(null)
@@ -21,40 +24,43 @@ export function MockTest() {
     const now = Date.now()
     update((p) => recordMock(
       mockMistakes(test!, given, p).reduce((acc, o) => record(acc, o, now), p),
-      mockScore(test!, given)))
+      level, mockScore(level, test!, given)))
     setAnswers(given)
     scrollTo(0, 0)
   }
   function start() {
     setAnswers(null)
-    setTest(buildMock(Math.random, audio))
+    setTest(buildMock(level, Math.random, audio))
     scrollTo(0, 0)
   }
 
-  if (test && answers) return <Result test={test} answers={answers} onAgain={start} />
-  if (test) return <Paper test={test} onFinish={finish} />
-  return <Intro audio={audio} onStart={start} />
+  if (test && answers) return <Result level={level} test={test} answers={answers} onAgain={start} />
+  if (test) return <Paper level={level} test={test} onFinish={finish} />
+  return <Intro level={level} audio={audio} onStart={start} />
 }
 
-function Intro({ audio, onStart }: { audio: boolean; onStart: () => void }) {
-  const best = bestMock(useProgress())
+function Intro({ level, audio, onStart }: { level: MockLevel; audio: boolean; onStart: () => void }) {
+  const best = bestMock(useProgress(), level)
+  const { minutes, sections } = EXAMS[level]
+  const max = fullMarks(level)
   return (
     <div className="session">
       <div className="session-body">
         <a className="back" href="#/">Learn</a>
-        <h1>Mock HSK 1 test</h1>
-        <p>It works like the real one: 20 listening questions, then 20 reading questions, in {MINUTES} minutes.</p>
+        <h1>Mock HSK {level} test</h1>
+        <p>It has the same parts as the official sample paper: {Object.entries(sections).map(([name, n]) => `${n} ${name}`).join(', ')} questions, in {minutes} minutes.</p>
         <ul>
-          <li>Each question gives 5 points. You pass with 120 of 200.</li>
+          <li>Each section gives up to 100 points. You pass with {max * MOCK_PASS} of {max}.</li>
           <li>You can hear each recording twice.</li>
           <li>You see the right answers only at the end.</li>
           <li>You cannot go back to an earlier question.</li>
+          <li>Where the real test shows pictures, you get short descriptions in English.</li>
         </ul>
-        <p className="muted">It uses the words of all 14 chapters, so it makes most sense after the last one. The questions change every time.</p>
-        {best !== undefined && <p><strong>Your best result: {Math.round(best * 200)} of 200</strong></p>}
+        <p className="muted">It uses the words of all HSK {level} chapters, so it makes most sense after the last one. The questions change every time.</p>
+        {best !== undefined && <p><strong>Your best result: {Math.round(best * max)} of {max}</strong></p>}
         {!audio && (
           <p className="notice">
-            Audio is off or there is no Mandarin voice, so you will only get the reading half, and the result is not saved. <a href="#/settings">Set up audio</a>
+            Audio is off or there is no Mandarin voice, so the listening section is left out, and the result is not saved. <a href="#/settings">Set up audio</a>
           </p>
         )}
         <button type="button" className="button" onClick={onStart}>Start the test</button>
@@ -63,14 +69,15 @@ function Intro({ audio, onStart }: { audio: boolean; onStart: () => void }) {
   )
 }
 
-function Paper({ test, onFinish }: { test: Question[]; onFinish: (answers: Answers) => void }) {
+function Paper({ level, test, onFinish }: { level: MockLevel; test: Question[]; onFinish: (answers: Answers) => void }) {
   const audio = useAudio()
+  const { minutes } = EXAMS[level]
   const [at, setAt] = useState(0)
   const [answers, setAnswers] = useState<Answers>([])
   const [chosen, setChosen] = useState<string>()
   const [plays, setPlays] = useState(1)
-  const [end] = useState(() => Date.now() + MINUTES * 60_000)
-  const [left, setLeft] = useState(MINUTES * 60)
+  const [end] = useState(() => Date.now() + minutes * 60_000)
+  const [left, setLeft] = useState(minutes * 60)
   const q = test[at]
 
   /** The answers so far, with the one on screen. */
@@ -121,14 +128,14 @@ function Paper({ test, onFinish }: { test: Question[]; onFinish: (answers: Answe
     <div className="session">
       <header className="session-head">
         <button type="button" className="icon-button" aria-label="Leave the test" onClick={leave}>✕</button>
-        <div className="bar" role="progressbar" aria-label="Mock HSK 1 test" aria-valuemin={0} aria-valuemax={test.length} aria-valuenow={at}>
+        <div className="bar" role="progressbar" aria-label={`Mock HSK ${level} test`} aria-valuemin={0} aria-valuemax={test.length} aria-valuenow={at}>
           <span style={{ width: `${(at / test.length) * 100}%` }} />
         </div>
         <span className={left < 300 ? 'clock low' : 'clock'} role="timer" aria-label="Time left">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</span>
       </header>
       <div className="session-body card" key={at}>
         <p className="overline">
-          {q.section === 'listening' ? 'Listening' : 'Reading'}, part {Math.floor(number / PART) + 1} · question {number + 1} of {own.length}
+          {SECTION[q.section]}, part {q.part} · question {number + 1} of {own.length}
         </p>
         <p className="instruction">{q.task}</p>
         {q.audio && (
@@ -141,28 +148,82 @@ function Paper({ test, onFinish }: { test: Question[]; onFinish: (answers: Answe
         )}
         {q.hanzi && (
           <div className="paper-zh">
-            <p className="prompt-zh long"><Zh>{q.hanzi}</Zh></p>
+            <p className={q.ask ? 'paper-text' : 'prompt-zh long'}><Zh>{q.hanzi}</Zh></p>
             <p><Pinyin p={q.p!} /></p>
           </div>
         )}
+        {q.incomplete && (
+          <div className="paper-zh">
+            <p><Pinyin p={q.p!} /></p>
+            <IncompleteWord {...q.incomplete} />
+          </div>
+        )}
+        {q.ask && <div className="paper-zh"><p className="prompt-text"><Zh>{q.ask.label}</Zh></p><p className="small"><Pinyin p={q.ask.p} /></p></div>}
         {q.text && <p className="prompt-text">{q.text}</p>}
-        <div className={q.options.length === 2 ? 'options short' : 'options'}>
+        {q.write ? <WriteCharacter value={chosen ?? ''} onChange={(v) => setChosen(v || undefined)} onEnter={next} /> : (
+        <div className={q.incomplete ? 'options short' : 'options'}>
           {q.options.map((o) => (
             <button key={o.label} type="button" className={`option ${chosen === o.label ? 'chosen' : ''}`} aria-pressed={chosen === o.label} onClick={() => setChosen(o.label)}>
-              {o.p ? <span className="option-zh"><Pinyin p={o.p} className="small" /><Zh>{o.label}</Zh></span> : <span>{o.label}</span>}
+              {o.zh ? <span className="option-zh">{o.p && <Pinyin p={o.p} className="small" />}<Zh>{o.label}</Zh></span> : <span>{o.label}</span>}
             </button>
           ))}
         </div>
-        <button type="button" className="button" disabled={!chosen} onClick={next}>{at + 1 === test.length ? 'Finish' : 'Next'}</button>
+        )}
+        <button type="button" className="button" disabled={!chosen || (q.write && !WRITTEN.test(chosen))} onClick={next}>{at + 1 === test.length ? 'Finish' : 'Next'}</button>
         {!chosen && <button type="button" className="link" onClick={next}>Skip this question</button>}
       </div>
     </div>
   )
 }
 
-function Result({ test, answers, onAgain }: { test: Question[]; answers: Answers; onAgain: () => void }) {
-  const score = mockScore(test, answers)
-  const full = score.max === 200
+/** One character, and no letters still waiting to become one. */
+const WRITTEN = /^\p{Script=Han}$/u
+
+/** A field for one character, with the app's own pinyin input for devices without a Chinese keyboard. */
+function WriteCharacter({ value, onChange, onEnter }: { value: string; onChange: (value: string) => void; onEnter: () => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  const options = candidates(pending(value), characterLexicon, 12)
+  return (
+    <form className="typing" onSubmit={(e) => { e.preventDefault(); if (WRITTEN.test(value)) onEnter() }}>
+      <input
+        ref={input} autoFocus value={value} className="zh" lang="zh-CN" aria-label="The missing character" placeholder="Type its pinyin, pick the character"
+        autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} onChange={(e) => onChange(e.target.value.trim())}
+      />
+      <div className="candidates">
+        {options.map((c) => (
+          // Keep the focus in the field, so the phone keyboard stays open.
+          <button key={c.h} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => { onChange(applyCandidate(value, c)); input.current?.focus() }}><Zh>{c.h}</Zh></button>
+        ))}
+      </div>
+    </form>
+  )
+}
+
+/** A word in squares, one character of it without the strokes of its missing part. */
+function IncompleteWord({ word, char, strokes: [from, to] }: NonNullable<Question['incomplete']>) {
+  const [data, setData] = useState<Record<string, { strokes: string[] }>>()
+  useEffect(() => {
+    let gone = false
+    void import('virtual:strokes').then((m) => { if (!gone) setData(m.default.characters) })
+    return () => { gone = true }
+  }, [])
+  return (
+    <div className="grid-row">
+      {[...word].map((c, i) => (
+        <span key={i} className="cell">
+          <svg viewBox="0 0 1024 1024" role="img" aria-label={c === char ? 'The incomplete character' : c}>
+            <g transform="translate(0 900) scale(1 -1)">
+              {data?.[c].strokes.map((d, n) => (c === char && n >= from && n <= to ? null : <path key={n} d={d} />))}
+            </g>
+          </svg>
+        </span>
+      ))}
+    </div>
+  )
+}
+
+function Result({ level, test, answers, onAgain }: { level: MockLevel; test: Question[]; answers: Answers; onAgain: () => void }) {
+  const score = mockScore(level, test, answers)
   const wrong = test.map((q, i) => ({ q, given: answers[i] })).filter(({ q, given }) => !isRight(q, given))
   const [saved] = useState(() => mockMistakes(test, answers, getProgress()).length)
   return (
@@ -171,7 +232,7 @@ function Result({ test, answers, onAgain }: { test: Question[]; answers: Answers
         <h1>{score.passed ? 'Passed' : 'Not passed yet'}</h1>
         <p className={score.passed ? 'score' : 'score low'}>{score.total}<small> of {score.max}</small></p>
         <p className="muted">
-          {full && `Listening ${score.listening} of 100, reading ${score.reading} of 100. `}
+          {score.sections.map((s) => `${SECTION[s.section]} ${s.points} of 100`).join(', ')}.{' '}
           You need {score.max * MOCK_PASS} to pass.
         </p>
         {saved > 0 && <p>{saved} {saved === 1 ? 'mistake is' : 'mistakes are'} now in Mistakes and will come back in your reviews.</p>}
@@ -189,7 +250,7 @@ function Result({ test, answers, onAgain }: { test: Question[]; answers: Answers
                     <div><Pinyin p={q.reveal.p} /></div>
                     <div className="muted">{q.reveal.en}</div>
                     <div className="small">
-                      {q.options.length === 2 && <>“{q.text}” </>}
+                      {q.ask && <><Zh>{q.ask.label}</Zh> </>}
                       {given === undefined ? 'No answer' : <>You chose: {given}</>} · Right: <strong>{q.options.find((o) => o.right)!.label}</strong>
                     </div>
                   </div>

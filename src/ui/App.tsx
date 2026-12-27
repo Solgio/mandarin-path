@@ -94,7 +94,7 @@ export function App() {
   if (page === 'review' || page === 'repair' || (page === 'practice' && open && STEPS.includes(step))) {
     return <SessionRoute key={route.join('/')} route={route} />
   }
-  if (page === 'test') return <MockTest />
+  if (page === 'test') return <MockTest key={id} level={id === '2' ? 2 : 1} />
 
   function toggleMenu() {
     localStorage.setItem(MENU_KEY, folded ? 'open' : 'folded')

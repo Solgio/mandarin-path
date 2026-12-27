@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { chapters, levels, type Chapter, type Level } from '../content'
 import { passed } from '../engine/memory'
-import { bestMock, MOCK_PASS } from '../engine/mock'
+import { bestMock, EXAMS, fullMarks, MOCK_PASS, type MockLevel } from '../engine/mock'
 import { currentLevel, unlocked } from '../engine/session'
 import { useProgress } from '../lib/store'
 import { STEPS } from './Chapter'
@@ -52,7 +52,7 @@ function LevelStop({ level, startOpen }: { level: Level; startOpen: boolean }) {
         <>
           <ol className="sections">
             {own.map((c, i) => <Section key={c.id} chapter={c} number={i + 1} />)}
-            {level.number === 1 && <MockStop />}
+            {level.number in EXAMS && <MockStop level={level.number as MockLevel} />}
           </ol>
           <p className="muted small level-note">
             {taught === Object.keys(level.list).length
@@ -65,18 +65,20 @@ function LevelStop({ level, startOpen }: { level: Level; startOpen: boolean }) {
   )
 }
 
-/** The mock test at the end of HSK 1. It is always open, and does not block the way to HSK 2. */
-function MockStop() {
-  const best = bestMock(useProgress())
+/** The mock test at the end of a level. It is always open, and does not block the way to the next level. */
+function MockStop({ level }: { level: MockLevel }) {
+  const best = bestMock(useProgress(), level)
+  const { minutes, sections } = EXAMS[level]
+  const questions = Object.values(sections).reduce((a, b) => a + b, 0)
   const done = best !== undefined && best >= MOCK_PASS
   return (
     <li className={done ? 'done' : 'test'}>
       <span className="section-dot" aria-hidden="true"><Icon name={done ? 'check' : 'checkpoint'} size={16} /></span>
-      <a className="card path-row" href="#/test">
+      <a className="card path-row" href={`#/test/${level}`}>
         <span>
-          <h2>Mock HSK 1 test</h2>
+          <h2>Mock HSK {level} test</h2>
           <span className="muted small">
-            {best === undefined ? '40 questions in 35 minutes, like the real one' : `Best result: ${Math.round(best * 200)} of 200 points`}
+            {best === undefined ? `${questions} questions in ${minutes} minutes, like the real one` : `Best result: ${Math.round(best * fullMarks(level))} of ${fullMarks(level)} points`}
           </span>
         </span>
       </a>

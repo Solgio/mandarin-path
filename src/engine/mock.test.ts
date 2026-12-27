@@ -1,72 +1,120 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { chapters, tokens } from '../content'
-import { exchanges, gaps, replies, statements } from '../content/mock1'
+import { chapters, joined, tokens, wordByHanzi } from '../content'
+import * as hsk1 from '../content/mock1'
+import * as hsk2 from '../content/mock2'
 import { makeExercise } from './exercises'
+import { candidates } from './ime'
 import { emptyProgress, recordStep } from './memory'
 import { mergeProgress } from './merge'
-import { bestMock, buildMock, isRight, mockMistakes, mockScore, recordMock } from './mock'
+import { bestMock, buildMock, characterLexicon, isRight, mockMistakes, mockScore, recordMock, type Question } from './mock'
+import { stripTones } from './pinyin'
 
-const right = (q: ReturnType<typeof buildMock>[number]) => q.options.find((o) => o.right)!.label
-const wrong = (q: ReturnType<typeof buildMock>[number]) => q.options.find((o) => !o.right)!.label
+const right = (q: Question) => q.options.find((o) => o.right)!.label
+const wrong = (q: Question) => q.options.find((o) => !o.right)?.label ?? '错'
+const shape = (test: Question[]) => {
+  const parts = new Map<string, number>()
+  for (const q of test) parts.set(`${q.section} ${q.part}`, (parts.get(`${q.section} ${q.part}`) ?? 0) + 1)
+  return Object.fromEntries(parts)
+}
 
-describe('mock test', () => {
-  it('uses only HSK 1 words in its own questions', () => {
-    const known = new Set(chapters.filter((c) => c.level === 1).flatMap((c) => c.words.map((w) => w.h)))
-    const chinese = [
-      ...exchanges.flatMap((r) => r.slice(0, 2)), ...statements.flatMap((r) => r.slice(0, 5)),
-      ...replies.flatMap((r) => r.slice(0, 4)), ...gaps.flatMap((r) => r.slice(0, 4)),
-    ]
-    expect(chinese.flatMap(tokens).filter((w) => w !== '___' && !known.has(w))).toEqual([])
-    for (const [list, cells] of [[exchanges, 5], [statements, 6], [replies, 5], [gaps, 5]] as const) {
-      for (const row of list) expect(row, row[0]).toHaveLength(cells)
-    }
-  })
-
-  it('has 20 and 20 questions with one right answer each, whatever the draw', () => {
-    for (let n = 0; n < 100; n++) {
-      const test = buildMock(Math.random, true)
-      expect(test.map((q) => q.section)).toEqual([...Array(20).fill('listening'), ...Array(20).fill('reading')])
-      for (const q of test) {
-        expect(q.options.filter((o) => o.right), q.reveal.hanzi).toHaveLength(1)
-        expect(new Set(q.options.map((o) => o.label)).size, q.reveal.hanzi).toBe(q.options.length)
-        expect(!!q.audio).toBe(q.section === 'listening')
-        if (q.key) expect(makeExercise(q.key, { progress: emptyProgress(), audio: true, random: Math.random }), q.key).not.toBeNull()
+describe('mock tests', () => {
+  it('use only words taught by then in their own questions', () => {
+    for (const [level, bank] of [[1, hsk1], [2, hsk2]] as const) {
+      const known = new Set(chapters.filter((c) => c.level <= level).flatMap((c) => c.words.map((w) => w.h)))
+      const banks: [string[][], number, number][] = [
+        [bank.exchanges, 2, 5], [bank.statements, 5, 6], [bank.replies, 4, 5], [bank.gaps, 4, 5], [bank.texts, 5, 6],
+        ...(level === 2 ? [[hsk2.missing, 1, 3] as [string[][], number, number]] : []),
+      ]
+      for (const [list, chinese, cells] of banks) for (const row of list) {
+        expect(row, row[0]).toHaveLength(cells)
+        const used = row.slice(0, chinese).flatMap((c) => c.split('/')).flatMap(tokens)
+        expect(used.filter((w) => w !== '___' && !known.has(w)), row[0]).toEqual([])
       }
-      expect(new Set(test.map((q) => q.reveal.hanzi)).size).toBe(40)
     }
   })
 
-  it('scores like the real test: 200 points, 120 to pass', () => {
-    const test = buildMock(Math.random, true)
-    const answered = (n: number) => mockScore(test, test.map((q, i) => (i < n ? right(q) : wrong(q))))
-    expect(answered(40)).toMatchObject({ listening: 100, reading: 100, total: 200, passed: true })
-    expect(answered(24)).toMatchObject({ listening: 100, reading: 20, total: 120, passed: true })
+  it('have the parts of the official sample papers', () => {
+    expect(shape(buildMock(1, Math.random, true))).toEqual({
+      'listening 1': 5, 'listening 2': 5, 'listening 3': 5, 'listening 4': 5, 'reading 1': 5, 'reading 2': 5, 'reading 3': 5, 'reading 4': 5,
+    })
+    expect(shape(buildMock(2, Math.random, true))).toEqual({
+      'listening 1': 5, 'listening 2': 10, 'listening 3': 10, 'reading 1': 5, 'reading 2': 5, 'reading 3': 10, 'reading 4': 5, 'writing 1': 5, 'writing 2': 5,
+    })
+  })
+
+  it.each([1, 2] as const)('level %i has one right answer each and no repeats, whatever the draw', (level) => {
+    for (let n = 0; n < 60; n++) {
+      const test = buildMock(level, Math.random, true)
+      for (const q of test) {
+        const name = q.reveal.hanzi
+        if (q.options.filter((o) => o.right).length !== 1) expect.fail(`right answers: ${name}`)
+        if (new Set(q.options.map((o) => o.label)).size !== q.options.length) expect.fail(`same options: ${name}`)
+        if (!!q.audio !== (q.section === 'listening')) expect.fail(`audio: ${name}`)
+        if (q.key && !makeExercise(q.key, { progress: emptyProgress(), audio: true, random: Math.random })) expect.fail(`key: ${q.key}`)
+      }
+      const seen = test.map((q) => `${q.part > 0 && q.section === 'writing'} ${q.reveal.hanzi}`)
+      expect(seen.filter((x, i) => seen.indexOf(x) !== i)).toEqual([])
+    }
+  })
+
+  it('level 1 gives 200 points and passes at 120', () => {
+    const test = buildMock(1, Math.random, true)
+    const answered = (n: number) => mockScore(1, test, test.map((q, i) => (i < n ? right(q) : wrong(q))))
+    expect(answered(40)).toMatchObject({ total: 200, max: 200, passed: true, full: true })
+    expect(answered(24)).toMatchObject({ total: 120, passed: true })
     expect(answered(23).passed).toBe(false)
     expect(isRight(test[0], undefined)).toBe(false)
   })
 
-  it('without audio has the reading half only, which is not saved as a result', () => {
-    const test = buildMock(Math.random, false)
-    expect(test).toHaveLength(20)
-    const score = mockScore(test, test.map(right))
-    expect(score).toMatchObject({ total: 100, max: 100, passed: true })
-    expect(bestMock(recordMock(emptyProgress(), score))).toBeUndefined()
+  it('level 2 gives 100 points per section and passes at 180', () => {
+    const test = buildMock(2, Math.random, true)
+    expect(mockScore(2, test, test.map(right))).toMatchObject({ total: 300, max: 300, full: true })
+    const noWriting = mockScore(2, test, test.map((q) => (q.section === 'writing' ? undefined : right(q))))
+    expect(noWriting.sections).toEqual([{ section: 'listening', points: 100 }, { section: 'reading', points: 100 }, { section: 'writing', points: 0 }])
+    expect(noWriting.passed).toBe(true)
   })
 
-  it('keeps the best result, also across devices', () => {
-    const a = recordMock(recordMock(emptyProgress(), { total: 150, max: 200 }), { total: 100, max: 200 })
-    const b = recordMock(emptyProgress(), { total: 130, max: 200 })
-    expect(bestMock(a)).toBe(0.75)
-    expect(bestMock(mergeProgress(b, a))).toBe(0.75)
+  it('without audio leaves out listening, and does not save the result', () => {
+    for (const [level, count, max] of [[1, 20, 100], [2, 35, 200]] as const) {
+      const test = buildMock(level, Math.random, false)
+      expect(test).toHaveLength(count)
+      const score = mockScore(level, test, test.map(right))
+      expect(score).toMatchObject({ total: max, max, passed: true, full: false })
+      expect(bestMock(recordMock(emptyProgress(), level, score), level)).toBeUndefined()
+    }
   })
 
-  it('sends mistakes to the notebook only for chapters already open', () => {
-    const test = buildMock(Math.random, true)
+  it('keep the best result of each level, also across devices', () => {
+    const a = recordMock(recordMock(emptyProgress(), 1, { total: 150, max: 200, full: true }), 1, { total: 100, max: 200, full: true })
+    const b = recordMock(emptyProgress(), 2, { total: 240, max: 300, full: true })
+    const both = mergeProgress(a, b)
+    expect([bestMock(both, 1), bestMock(both, 2)]).toEqual([0.75, 0.8])
+  })
+
+  it('send mistakes to the notebook only for chapters already open', () => {
+    const test = buildMock(1, Math.random, true)
     const answers = test.map(wrong)
     const all = chapters.reduce((p, c) => recordStep(p, c.id, 'checkpoint', 1), emptyProgress())
-    expect(mockMistakes(test, answers, all)).toHaveLength(20)
-    const first = mockMistakes(test, answers, emptyProgress())
-    expect(first).toHaveLength(test.filter((q) => q.chapter === 0).length)
+    expect(mockMistakes(test, answers, all)).toHaveLength(10)
+    expect(mockMistakes(test, answers, emptyProgress())).toHaveLength(test.filter((q) => q.chapter === 0).length)
     expect(mockMistakes(test, test.map(() => undefined), all)).toEqual([])
+  })
+
+  it('writing: every missing character is unique in its sentence and can be typed', () => {
+    for (const [t, char] of hsk2.missing) {
+      expect(joined(t).split(char), t).toHaveLength(2)
+      const sound = characterLexicon.find((c) => c.h === char)!
+      expect(candidates(stripTones(sound.p), characterLexicon).map((c) => c.h), t).toContain(char)
+    }
+  })
+
+  it('writing: every incomplete character has the strokes it hides', () => {
+    for (const [word, char, , range] of hsk2.parts) {
+      expect(wordByHanzi.has(word) && word.includes(char), word).toBe(true)
+      const { strokes } = JSON.parse(readFileSync(`node_modules/hanzi-writer-data/${char}.json`, 'utf8'))
+      const [from, to] = range.split('-').map(Number)
+      expect(from <= to && to < strokes.length && to - from + 1 < strokes.length, word).toBe(true)
+    }
   })
 })
