@@ -12,6 +12,7 @@ Learn Mandarin Chinese from zero, in chapters that follow the HSK levels. It run
 - **Speaking check:** say a word or sentence and see which syllables were understood. Single syllables are checked for tone from the pitch of your voice.
 - **Tone lab:** records a syllable and draws the pitch of your voice against the target tone, on the device.
 - **Handwriting:** a separate section to write the words of each chapter with a finger, a pen or the mouse. Each stroke is checked for order, direction and shape: first tracing, then from memory. Words return when they are due.
+- **Progress page:** new words per week, reviews in the coming days, words and chapters per level, best mock test results, weakest areas.
 - **Dictionary:** the words learned so far, searchable by characters, pinyin (with or without tones) or English. Each has example sentences and shows how well every skill is known.
 - **Mock HSK 1 and HSK 2 tests:** timed, with the same parts, number of questions and pass mark as the official sample papers in use since December 2026, writing section of HSK 2 included. All questions are original, and English descriptions stand in for the pictures. Each attempt draws different ones.
 - **Character input without a Chinese keyboard:** type `wohenmang` and pick 我, 很, 忙.

@@ -29,7 +29,9 @@ export function mergeProgress(mine: Progress, theirs: Progress, base?: Progress)
   const items = { ...theirs.items }
   for (const [key, item] of Object.entries(mine.items)) {
     const other = items[key]
-    if (!other || answeredAt(item) >= answeredAt(other)) items[key] = item
+    const newer = !other || answeredAt(item) >= answeredAt(other) ? item : other
+    const firsts = [item.first, other?.first].filter((t) => t !== undefined)
+    items[key] = firsts.length ? { ...newer, first: Math.min(...firsts) } : newer
   }
 
   const mistakes = new Map<string, Mistake>()

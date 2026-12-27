@@ -13,6 +13,8 @@ export interface Item {
   debt: number
   /** When it was last answered, to tell which device is ahead. */
   at?: number
+  /** When it was first answered. */
+  first?: number
 }
 
 export interface Mistake {
@@ -76,9 +78,10 @@ export const dayKey = (time: number) => {
 }
 
 export function schedule(item: Item | undefined, ok: boolean, now: number): Item {
-  const it = item ?? { reps: 0, lapses: 0, ivl: 0, ease: 2.3, due: now, debt: 0 }
+  const it: Item = item ?? { reps: 0, lapses: 0, ivl: 0, ease: 2.3, due: now, debt: 0, first: now }
   if (!ok) {
     return {
+      ...it,
       reps: 0,
       lapses: it.lapses + 1,
       ivl: 0,

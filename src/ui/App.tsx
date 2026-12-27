@@ -13,6 +13,7 @@ import { Dictionary } from './Dictionary'
 import { Home } from './Home'
 import { Mistakes } from './Mistakes'
 import { MockTest } from './MockTest'
+import { ProgressPage } from './ProgressPage'
 import { Icon, type IconName } from './icons'
 import { useAudio, Zh } from './parts'
 import { Session } from './Session'
@@ -35,6 +36,7 @@ function useRoute() {
 
 const NAV: [string, string, IconName][] = [
   ['', 'Learn', 'learn'], ['write', 'Write', 'brush'], ['words', 'Words', 'words'], ['mistakes', 'Mistakes', 'mistakes'], ['tones', 'Tones', 'tones'], ['settings', 'Settings', 'settings'],
+  ['progress', 'Progress', 'progress'],
 ]
 const DAILY_GOAL = 40
 /** Whether the wide menu is folded. It depends on the screen, so it is not part of the synced progress. */
@@ -52,16 +54,16 @@ function Header() {
         <Zh className="seal">文</Zh>
         <span><strong>Mandarin Path</strong><span className="level-badge">HSK {currentLevel(progress)}</span></span>
       </a>
-      <span className="streak" role="img" aria-label={`${days} ${days === 1 ? 'day' : 'days'} in a row`}>
-        <Icon name="flame" size={16} />{days}
-      </span>
-      <span className="ring" role="img" aria-label={`${today} of ${DAILY_GOAL} answers today`} title={`${today} of ${DAILY_GOAL} answers today`}>
-        <svg viewBox="0 0 36 36" aria-hidden="true">
-          <circle cx="18" cy="18" r="15" />
-          {share > 0 && <circle className="ring-value" cx="18" cy="18" r="15" pathLength="100" strokeDasharray={`${share * 100} 100`} />}
-        </svg>
-        <span>{today}</span>
-      </span>
+      <a className="today" href="#/progress" title="Open your progress" aria-label={`Progress: ${days} ${days === 1 ? 'day' : 'days'} in a row, ${today} of ${DAILY_GOAL} answers today`}>
+        <span className="streak"><Icon name="flame" size={16} />{days}</span>
+        <span className="ring">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <circle cx="18" cy="18" r="15" />
+            {share > 0 && <circle className="ring-value" cx="18" cy="18" r="15" pathLength="100" strokeDasharray={`${share * 100} 100`} />}
+          </svg>
+          <span>{today}</span>
+        </span>
+      </a>
     </header>
   )
 }
@@ -104,7 +106,7 @@ export function App() {
 
   if (page === 'write' && ((step && open) || id === 'review')) return <WriteRoute key={route.join('/')} route={route} />
 
-  const view = page === 'chapter' && open ? 'chapter' : page === 'write' && open ? 'write-chapter' : ['write', 'words', 'mistakes', 'tones', 'settings'].includes(page) ? page : 'home'
+  const view = page === 'chapter' && open ? 'chapter' : page === 'write' && open ? 'write-chapter' : ['write', 'words', 'mistakes', 'tones', 'settings', 'progress'].includes(page) ? page : 'home'
   return (
     <div className={folded ? 'shell folded' : 'shell'}>
       <Header />
@@ -113,7 +115,7 @@ export function App() {
           <Icon name="menu" />
         </button>
         {NAV.map(([path, label, icon]) => (
-          <a key={path} href={`#/${path}`} aria-current={page === path || (path === '' && page === 'chapter') ? 'page' : undefined}>
+          <a key={path} href={`#/${path}`} className={path === 'progress' ? 'wide-only' : undefined} aria-current={page === path || (path === '' && page === 'chapter') ? 'page' : undefined}>
             <Icon name={icon} />{label}
             {path === 'mistakes' && openMistakes(progress).length > 0 && <span className="dot"><span className="visually-hidden">, some open</span></span>}
             {path === 'settings' && needsAttention(problem) && <span className="dot"><span className="visually-hidden">, sync needs attention</span></span>}
@@ -128,6 +130,7 @@ export function App() {
           : view === 'mistakes' ? <Mistakes />
           : view === 'tones' ? <ToneLab />
           : view === 'settings' ? <SettingsPage />
+          : view === 'progress' ? <ProgressPage />
           : <Home />}
       </main>
     </div>

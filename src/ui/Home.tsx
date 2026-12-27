@@ -62,6 +62,8 @@ export function Home() {
           </p>
         )}
 
+        <a className="to-progress" href="#/progress">See your progress</a>
+
         <p className="legend">
           <span className="muted">Tones</span>
           <span className="t1">1st ā</span><span className="t2">2nd á</span><span className="t3">3rd ǎ</span><span className="t4">4th à</span><span className="t5">neutral a</span>
