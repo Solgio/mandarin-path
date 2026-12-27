@@ -17,7 +17,7 @@ Learn Mandarin Chinese from zero, in chapters that follow the HSK levels. It run
 - **Mock HSK 1 and HSK 2 tests:** timed, with the same parts, number of questions and pass mark as the official sample papers in use since December 2026, writing section of HSK 2 included. All questions are original, and English descriptions stand in for the pictures. Each attempt draws different ones.
 - **Character input without a Chinese keyboard:** type `wohenmang` and pick 我, 很, 忙.
 
-Content so far: HSK 1 complete, with all 300 words of its word list in fourteen chapters, and HSK 2 complete, with all 197 words in eleven chapters.
+Content so far: HSK 1 complete, with all 300 words of its word list in fourteen chapters, HSK 2 complete, with all 197 words in eleven chapters, and HSK 3 complete, with all 499 words in 24 chapters.
 
 ## Audio
 
@@ -47,10 +47,10 @@ Every push to `main` is checked and deployed to GitHub Pages.
 | `src/lib` | Storage, speech and pitch detection |
 | `src/ui` | Screens |
 
-**To add a chapter**, write `src/content/ch21.ts` like the others and append it in `src/content/index.ts`. Exercises are generated from it. The tests check that pinyin matches the HSK lists and that no sentence uses a word that has not been taught.
+**To add a chapter**, write `src/content/ch50.ts` like the others and append it in `src/content/index.ts`. Exercises are generated from it. The tests check that pinyin matches the HSK lists and that no sentence uses a word that has not been taught.
 
 ## Credits
 
 Handwriting uses [Hanzi Writer](https://github.com/chanind/hanzi-writer) (MIT). Its stroke data comes from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) and is under the Arphic Public License, which is shipped with the app as `ARPHICPL.TXT`. The build includes only the characters of the course.
 
-The HSK word lists and the character readings come from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT, see `src/content/hsk1-list.LICENSE`).
+The HSK word lists and the character readings come from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT, see `src/content/hsk1-list.LICENSE`). Its HSK 3 list was compared with three other copies of the official list, and 12 missing entries were added.

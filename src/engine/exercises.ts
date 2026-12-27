@@ -66,6 +66,7 @@ const checkIndex = new Map<string, Check>(
   chapters.flatMap((c) => c.grammar.flatMap((g) => g.checks.map((k) => [k.id, k] as const))))
 const soundIndex = new Map<string, Sound[]>(
   chapters.flatMap((c) => c.sounds.groups.flatMap((g) => g.map((s) => [s.h, g] as const))))
+const soundOf = new Map(allWords.map((w) => [w.h, normalizePinyin(w.p)]))
 const wordChapter = new Map(chapters.flatMap((c, i) => c.words.map((w) => [w.h, i] as const)))
 
 export function shuffle<T>(list: readonly T[], random: () => number): T[] {
@@ -86,15 +87,38 @@ export function distractors(word: Word, ctx: Context, byEar: boolean, count = 3)
     (w.h.length === word.h.length ? 1.5 : 0) +
     (wordChapter.get(w.h) === home ? 1 : 0) +
     ctx.random() * 2
-  return allWords
+  const ranked = allWords
     .filter((w) => w.h !== word.h && w.en !== word.en && (wordChapter.get(w.h) ?? 0) <= home)
-    .filter((w) => !byEar || normalizePinyin(w.p) !== normalizePinyin(word.p))
+    .filter((w) => !byEar || soundOf.get(w.h) !== soundOf.get(word.h))
     .map((w) => [w, score(w)] as const)
     .sort((a, b) => b[1] - a[1])
-    .map(([w]) => w)
+  const out: Word[] = []
+  const seen = new Set<string>()
+  for (const [w] of ranked) {
     // Two wrong options must not look alike either, as 这里 and 这儿 or 他们 and 她们 would.
-    .filter((w, i, all) => all.findIndex((o) => o.en === w.en) === i && all.findIndex((o) => o.p === w.p) === i)
-    .slice(0, count)
+    if (!seen.has(`en ${w.en}`) && !seen.has(`p ${w.p}`)) out.push(w)
+    if (out.length === count) break
+    seen.add(`en ${w.en}`).add(`p ${w.p}`)
+  }
+  return out
+}
+
+/** Whether `makeExercise` would give an exercise. Much cheaper, for going through everything that was ever practised. */
+export function canPractise(key: string, audio: boolean): boolean {
+  const [type, id, skill] = key.split('|')
+  if (type === 'w') {
+    const word = wordByHanzi.get(id)
+    if (!word) return false
+    if (skill === 'listen') return audio && !isParticle(word)
+    if (skill === 'speak') return !isParticle(word)
+    if (skill === 'tone') return singleTone(word) !== null
+    return ['read', 'pinyin', 'recall'].includes(skill)
+  }
+  if (type === 's') return sentenceIndex.has(id) && (skill === 'listen' ? audio : ['build', 'write', 'speak'].includes(skill))
+  if (type === 'g') return checkIndex.has(id)
+  if (type === 'p') return audio && soundIndex.has(id)
+  if (type === 'd') return !!chapters.find((c) => c.id === id)?.dialogue.questions[Number(skill)]
+  return false
 }
 
 /** Builds the exercise for a key, harder once the item is known. Null if it cannot be shown. */

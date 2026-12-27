@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { allWords, chapters, wordByHanzi } from '../content'
-import { distractors, grade, makeExercise, type Context } from './exercises'
+import { canPractise, distractors, grade, makeExercise, type Context } from './exercises'
 import { applyCandidate, candidates, pending } from './ime'
 import { DAY, emptyProgress, parseProgress, record, recordStep, streak, type Outcome, type Step } from './memory'
 import { comparePinyin, normalizePinyin, syllables } from './pinyin'
@@ -156,7 +156,7 @@ describe('exercises', () => {
       for (const key of keys) {
         if (strong) p.items[key] = { reps: 5, lapses: 0, ivl: 9, ease: 2.3, due: 0, debt: 0 }
         const ex = makeExercise(key, context(p))
-        if (!ex && /^w\|[吗的呢了得过吧们地着啊]\|listen$/.test(key)) continue
+        if (!ex && /^w\|[吗的呢了得过吧们地着啊子]\|listen$/.test(key)) continue
         expect(ex, key).not.toBeNull()
         if (ex!.kind === 'choice') {
           expect(ex!.options.filter((o) => o.right), key).toHaveLength(1)
@@ -172,6 +172,23 @@ describe('exercises', () => {
           expect(grade(ex!, ex!.answers[0]).ok, key).toBe(true)
         }
       }
+    }
+  })
+})
+
+describe('canPractise', () => {
+  it('agrees with makeExercise on every key', () => {
+    const keys = [
+      ...allWords.flatMap((w) => ['read', 'listen', 'pinyin', 'recall', 'speak', 'tone', 'other'].map((k) => `w|${w.h}|${k}`)),
+      ...chapters.flatMap((c) => c.sentences.flatMap((s) => ['build', 'listen', 'write', 'speak', 'other'].map((k) => `s|${s.t.replaceAll(' ', '')}|${k}`))),
+      ...chapters.flatMap((c) => c.grammar.flatMap((g) => g.checks.map((k) => `g|${k.id}`))),
+      ...chapters.flatMap((c) => c.sounds.groups.flat().map((s) => `p|${s.h}`)),
+      ...chapters.flatMap((c) => [0, 1, 2].map((i) => `d|${c.id}|${i}`)),
+      'w|旧词|read', 's|旧句子。|build', 'g|none', 'p|无', 'd|c0|0', 'h|你', 'match',
+    ]
+    for (const audio of [true, false]) {
+      const wrong = keys.filter((k) => canPractise(k, audio) !== (makeExercise(k, context(emptyProgress(), audio)) !== null))
+      expect(wrong).toEqual([])
     }
   })
 })

@@ -32,6 +32,14 @@ describe('course content', () => {
     expect(Object.keys(levels[1].list).filter((h) => !taught.has(h))).toEqual([])
   })
 
+  it('covers the whole HSK 3 list', () => {
+    // The official list has 500 entries for 499 words: 得 is listed twice.
+    // Eight of them, such as 长 and 还, are taught earlier with another reading, and explained again in the grammar.
+    expect(Object.keys(levels[2].list)).toHaveLength(499)
+    const taught = new Set(allWords.map((w) => w.h))
+    expect(Object.keys(levels[2].list).filter((h) => !taught.has(h))).toEqual([])
+  })
+
   it('has unique grammar check ids', () => {
     const ids = chapters.flatMap((c) => c.grammar.flatMap((g) => g.checks.map((k) => k.id)))
     expect(new Set(ids).size).toBe(ids.length)

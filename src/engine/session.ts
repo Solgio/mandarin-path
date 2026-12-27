@@ -1,6 +1,6 @@
 import { chapterIndex, chapters, levels, type Chapter } from '../content'
 import {
-  introExercise, makeExercise, matchExercise, sentenceKey, shuffle, singleTone, type Context, type Exercise,
+  canPractise, introExercise, makeExercise, matchExercise, sentenceKey, shuffle, singleTone, type Context, type Exercise,
 } from './exercises'
 import { DAY, passed, weakSpots, type Progress, type Step, type Tag } from './memory'
 
@@ -38,7 +38,7 @@ export const currentLevel = (p: Progress) =>
 export const openMistakes = (p: Progress) =>
   Object.keys(p.items).filter((k) => p.items[k].debt > 0)
     // An update of the course can remove an exercise; it must not stay open for ever.
-    .filter((k) => makeExercise(k, { progress: p, audio: true, random: Math.random }) !== null)
+    .filter((k) => canPractise(k, true))
     .sort((a, b) => p.items[b].debt - p.items[a].debt || p.items[b].lapses - p.items[a].lapses)
 
 /** Due items that can be practised on this device, most urgent first. */
@@ -54,7 +54,7 @@ export function dueKeys(ctx: Context, now: number) {
     return it.debt * 2 + overdue + weak * 2
   }
   return Object.keys(items)
-    .filter((k) => items[k].due <= now && makeExercise(k, ctx) !== null)
+    .filter((k) => items[k].due <= now && canPractise(k, ctx.audio))
     .sort((a, b) => urgency(b) - urgency(a))
 }
 

@@ -1,6 +1,6 @@
 import { chapters, levels } from '../content'
 import { learnedWords, wordKnowledge } from './dictionary'
-import { makeExercise, type Context } from './exercises'
+import { canPractise, type Context } from './exercises'
 import { dayKey, passed, type Progress } from './memory'
 
 /** Local midnight, `offset` days away. Counted on the calendar, because a day can have 23 or 25 hours. */
@@ -33,7 +33,7 @@ export function wordsPerWeek(p: Progress, now: number, weeks = 8): Bar[] {
 
 /** Reviews that fall due per day. The first day includes everything overdue. */
 export function reviewsAhead(ctx: Context, now: number, days = 7): Bar[] {
-  const due = Object.keys(ctx.progress.items).filter((k) => makeExercise(k, ctx) !== null).map((k) => ctx.progress.items[k].due)
+  const due = Object.keys(ctx.progress.items).filter((k) => canPractise(k, ctx.audio)).map((k) => ctx.progress.items[k].due)
   return Array.from({ length: days }, (_, i) => {
     const from = midnight(now, i)
     const to = midnight(now, i + 1)
