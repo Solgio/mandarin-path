@@ -6,9 +6,10 @@ Learn Mandarin Chinese from zero, in chapters that follow the HSK levels. It run
 
 ## What it does
 
-- **Theory and practice per chapter:** pronunciation, words, grammar, listening, writing (typing) and a checkpoint. 80% opens the next chapter.
+- **Theory and practice per chapter:** pronunciation, words, grammar, listening, speaking, writing (typing) and a checkpoint. 80% opens the next chapter.
 - **Mixed exercises:** multiple choice, matching, sentence building, gap filling, dictation, typed pinyin, typed characters, speaking.
 - **Mistakes shape practice:** each error is saved with its cause (wrong tone, wrong sound, wrong order). It returns in the same session, in later chapters and in spaced review until it is answered correctly twice. Words you confuse become each other's wrong options.
+- **Speaking check:** say a word or sentence and see which syllables were understood. Single syllables are checked for tone from the pitch of your voice.
 - **Tone lab:** records a syllable and draws the pitch of your voice against the target tone, on the device.
 - **Character input without a Chinese keyboard:** type `wohenmang` and pick 我, 很, 忙.
 
@@ -16,7 +17,7 @@ Content so far: HSK 1, chapters 1 to 6.
 
 ## Audio
 
-Listening uses the Mandarin voice of the device, so quality varies. The Settings page explains how to add a voice on Android. "Check with the microphone" uses the browser's speech service, which usually sends the recording online.
+Listening uses the Mandarin voice of the device, so quality varies. The Settings page explains how to add a voice on Android. The check of spoken words and sentences uses the browser's speech service, which usually sends the recording online.
 
 ## Progress
 
@@ -46,4 +47,4 @@ Every push to `main` is checked and deployed to GitHub Pages.
 
 ## Credits
 
-The HSK 1 word list comes from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT, see `src/content/hsk1-list.LICENSE`).
+The HSK 1 word list and the character readings come from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT, see `src/content/hsk1-list.LICENSE`).

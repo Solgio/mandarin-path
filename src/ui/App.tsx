@@ -75,7 +75,7 @@ function SessionRoute({ route }: { route: string[] }) {
   return <Session {...session} chapter={kind === 'practice' ? a : undefined} step={kind === 'practice' ? (b as Step) : undefined} />
 }
 
-const STEPS = ['sounds', 'words', 'grammar', 'listening', 'writing', 'checkpoint']
+const STEPS = ['sounds', 'words', 'grammar', 'listening', 'speaking', 'writing', 'checkpoint']
 
 export function App() {
   const route = useRoute()

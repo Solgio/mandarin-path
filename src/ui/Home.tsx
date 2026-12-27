@@ -81,7 +81,7 @@ export function Home() {
                     {STEPS.map(({ step, title: name }) => {
                       const s = stepState(c, step, progress)
                       return (
-                        <button key={step} type="button" className={`skill ${s.done ? 'done' : step === next?.step ? 'next' : ''}`} onClick={() => go(`/practice/${c.id}/${step}`)}>
+                        <button key={step} type="button" className={`skill ${step} ${s.done ? 'done' : step === next?.step ? 'next' : ''}`} onClick={() => go(`/practice/${c.id}/${step}`)}>
                           <span className="tile-icon"><Icon name={step} /></span>
                           <span><strong>{name}</strong><span className="small">{s.label}</span></span>
                         </button>

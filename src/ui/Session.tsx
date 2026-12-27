@@ -44,7 +44,8 @@ export function Session({ title, back, queue: initial, chapter, step }: Props) {
   const finish = useCallback((scores: Record<string, boolean>) => {
     if (!chapter || !step) return
     const list = Object.values(scores)
-    const value = list.length ? list.filter(Boolean).length / list.length : 1
+    if (!list.length) return // everything was skipped
+    const value = list.filter(Boolean).length / list.length
     update((p) => recordStep(p, chapter, step, value))
   }, [chapter, step])
 
@@ -98,7 +99,7 @@ export function Session({ title, back, queue: initial, chapter, step }: Props) {
       <div className="session">
         <div className="session-body summary">
           <h1>{checkpoint ? (good ? 'Checkpoint passed' : 'Not quite yet') : 'Session complete'}</h1>
-          <p className="score">{Math.round(score * 100)}%</p>
+          <p className="score">{answers.length ? `${Math.round(score * 100)}%` : 'Skipped'}</p>
           <p className="muted">
             {answers.filter(Boolean).length} of {answers.length} right the first time.
             {checkpoint && !good && ` You need ${PASS * 100}% to open the next chapter.`}

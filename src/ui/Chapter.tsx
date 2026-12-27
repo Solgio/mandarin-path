@@ -6,10 +6,11 @@ import { Icon } from './icons'
 import { Example, go, Pinyin, PlayButton, Rich, useAudio, Zh } from './parts'
 
 export const STEPS: { step: Step; title: string; about: string }[] = [
-  { step: 'sounds', title: 'Sounds', about: 'Tell similar sounds apart, then speak' },
+  { step: 'sounds', title: 'Sounds', about: 'Tell similar sounds apart by ear' },
   { step: 'words', title: 'Words', about: 'Five words at a time' },
   { step: 'grammar', title: 'Grammar', about: 'Patterns and sentence building' },
   { step: 'listening', title: 'Listening', about: 'Sentences and a conversation' },
+  { step: 'speaking', title: 'Speaking', about: 'Say it and get your pronunciation checked' },
   { step: 'writing', title: 'Writing', about: 'Type in characters' },
   { step: 'checkpoint', title: 'Checkpoint', about: '80% opens the next chapter' },
 ]

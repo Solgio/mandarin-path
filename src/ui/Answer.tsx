@@ -5,9 +5,9 @@ import { applyCandidate, candidates, pending } from '../engine/ime'
 import type { Outcome } from '../engine/memory'
 import { normalizePinyin } from '../engine/pinyin'
 import { taughtWords } from '../engine/session'
-import { canRecognize, recognize, stopSpeaking } from '../lib/speech'
 import { getProgress } from '../lib/store'
-import { Pinyin, PlayButton, Zh } from './parts'
+import { Zh } from './parts'
+import { SayTone, Speak } from './Speaking'
 
 interface Props {
   ex: Exercise
@@ -25,7 +25,8 @@ export function Answer({ ex, result, onSubmit, onDone, onSkip }: Props) {
     case 'type': return <Typing ex={ex} result={result} onSubmit={onSubmit} />
     case 'order': return <Order ex={ex} result={result} onSubmit={onSubmit} />
     case 'match': return <Match pairs={ex.pairs} onDone={onDone} />
-    case 'speak': return <Speak ex={ex} onDone={onDone} />
+    case 'speak': return <Speak ex={ex} onDone={onDone} onSkip={onSkip} />
+    case 'tone': return <SayTone ex={ex} onDone={onDone} onSkip={onSkip} />
   }
 }
 
@@ -186,61 +187,6 @@ function Match({ pairs, onDone }: { pairs: Word[]; onDone: (o: Outcome[]) => voi
         </div>
       </div>
       {solved.length === pairs.length && <button type="button" className="button" autoFocus onClick={() => onDone(wrong)}>Next</button>}
-    </>
-  )
-}
-
-function Speak({ ex, onDone }: { ex: Of<'speak'>; onDone: (o: Outcome[]) => void }) {
-  const [heard, setHeard] = useState('')
-  const [error, setError] = useState('')
-  const [listening, setListening] = useState(false)
-  const cancel = useRef<() => void>(undefined)
-  useEffect(() => () => cancel.current?.(), [])
-
-  async function listen() {
-    stopSpeaking()
-    setHeard('')
-    setError('')
-    setListening(true)
-    try {
-      const session = recognize()
-      cancel.current = session.cancel
-      setHeard(await session.result)
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Recording failed. Try again.')
-    } finally {
-      setListening(false)
-    }
-  }
-  const rate = (ok: boolean) =>
-    onDone([{ key: ex.key, ok, tag: 'speaking', given: heard, expected: ex.say }])
-
-  return (
-    <>
-      <p className="speak-pinyin"><Pinyin p={ex.reveal.p ?? ''} /> <PlayButton text={ex.say} /></p>
-      {canRecognize && (
-        <>
-          <button type="button" className="button quiet" disabled={listening} onClick={() => void listen()}>
-            {listening ? 'Listening, speak now' : 'Check with the microphone'}
-          </button>
-          <p className="muted small">Your browser’s speech service processes this recording, usually online.</p>
-        </>
-      )}
-      <div role="status">
-        {error && <p className="notice">{error}</p>}
-        {heard && (
-          <p>
-            Recognised: <Zh className="example-zh">
-              {[...heard].map((c, i) => <span key={i} className={ex.say.includes(c) ? 'heard' : 'misheard'}>{c}</span>)}
-            </Zh>
-          </p>
-        )}
-      </div>
-      <p>How did it sound next to the model?</p>
-      <div className="row">
-        <button type="button" className="button" onClick={() => rate(true)}>Close enough</button>
-        <button type="button" className="button quiet" onClick={() => rate(false)}>Needs more practice</button>
-      </div>
     </>
   )
 }
