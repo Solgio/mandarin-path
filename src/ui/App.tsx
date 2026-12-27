@@ -34,6 +34,8 @@ const NAV: [string, string, IconName][] = [
   ['', 'Learn', 'learn'], ['mistakes', 'Mistakes', 'mistakes'], ['tones', 'Tones', 'tones'], ['settings', 'Settings', 'settings'],
 ]
 const DAILY_GOAL = 40
+/** Whether the wide menu is folded. It depends on the screen, so it is not part of the synced progress. */
+const MENU_KEY = 'mandarin-path-menu'
 
 function Header() {
   const progress = useProgress()
@@ -83,17 +85,26 @@ export function App() {
   const route = useRoute()
   const progress = useProgress()
   const { problem } = useSync()
+  const [folded, setFolded] = useState(() => localStorage.getItem(MENU_KEY) === 'folded')
   const [page, id, step] = route
   const open = chapterIndex(id) >= 0 && unlocked(progress, chapterIndex(id))
 
   if (page === 'review' || page === 'repair' || (page === 'practice' && open && STEPS.includes(step))) {
     return <SessionRoute key={route.join('/')} route={route} />
   }
+  function toggleMenu() {
+    localStorage.setItem(MENU_KEY, folded ? 'open' : 'folded')
+    setFolded(!folded)
+  }
+
   const view = page === 'chapter' && open ? 'chapter' : ['mistakes', 'tones', 'settings'].includes(page) ? page : 'home'
   return (
-    <div className="shell">
+    <div className={folded ? 'shell folded' : 'shell'}>
       <Header />
       <nav className="nav" aria-label="Main">
+        <button type="button" className="fold" aria-expanded={!folded} aria-label="Full menu" title={folded ? 'Unfold the menu' : 'Fold the menu'} onClick={toggleMenu}>
+          <Icon name="menu" />
+        </button>
         {NAV.map(([path, label, icon]) => (
           <a key={path} href={`#/${path}`} aria-current={page === path || (path === '' && page === 'chapter') ? 'page' : undefined}>
             <Icon name={icon} />{label}
