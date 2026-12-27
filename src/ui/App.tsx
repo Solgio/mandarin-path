@@ -89,6 +89,7 @@ export function App() {
   if (page === 'review' || page === 'repair' || (page === 'practice' && open && STEPS.includes(step))) {
     return <SessionRoute key={route.join('/')} route={route} />
   }
+  const view = page === 'chapter' && open ? 'chapter' : ['mistakes', 'tones', 'settings'].includes(page) ? page : 'home'
   return (
     <div className="shell">
       <Header />
@@ -101,11 +102,11 @@ export function App() {
           </a>
         ))}
       </nav>
-      <main>
-        {page === 'chapter' && open ? <ChapterPage key={id} chapter={chapters[chapterIndex(id)]} />
-          : page === 'mistakes' ? <Mistakes />
-          : page === 'tones' ? <ToneLab />
-          : page === 'settings' ? <SettingsPage />
+      <main className={`view-${view}`}>
+        {view === 'chapter' ? <ChapterPage key={id} chapter={chapters[chapterIndex(id)]} />
+          : view === 'mistakes' ? <Mistakes />
+          : view === 'tones' ? <ToneLab />
+          : view === 'settings' ? <SettingsPage />
           : <Home />}
       </main>
     </div>

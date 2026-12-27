@@ -44,27 +44,29 @@ export function Home() {
   return (
     <>
       <h1 className="visually-hidden">Learn</h1>
-      {banner && (
-        <section className="card banner">
-          <div>
-            <p className="overline">{banner.over}</p>
-            <h2>{banner.title}</h2>
-            <p className="muted small">{banner.text}</p>
-          </div>
-          <button type="button" className="button" onClick={() => go(banner.to)}>{banner.action}</button>
-        </section>
-      )}
+      <div className="side">
+        {banner && (
+          <section className="card banner">
+            <div>
+              <p className="overline">{banner.over}</p>
+              <h2>{banner.title}</h2>
+              <p className="muted small">{banner.text}</p>
+            </div>
+            <button type="button" className="button" onClick={() => go(banner.to)}>{banner.action}</button>
+          </section>
+        )}
 
-      {!audio.on && (
-        <p className="notice">
-          Listening exercises are off, because this browser has no Mandarin voice. <a href="#/settings">Set up audio</a>
+        {!audio.on && (
+          <p className="notice">
+            Listening exercises are off, because this browser has no Mandarin voice. <a href="#/settings">Set up audio</a>
+          </p>
+        )}
+
+        <p className="legend">
+          <span className="muted">Tones</span>
+          <span className="t1">1st ā</span><span className="t2">2nd á</span><span className="t3">3rd ǎ</span><span className="t4">4th à</span><span className="t5">neutral a</span>
         </p>
-      )}
-
-      <p className="legend">
-        <span className="muted">Tones</span>
-        <span className="t1">1st ā</span><span className="t2">2nd á</span><span className="t3">3rd ǎ</span><span className="t4">4th à</span><span className="t5">neutral a</span>
-      </p>
+      </div>
 
       <Road />
     </>

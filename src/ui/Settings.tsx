@@ -51,50 +51,59 @@ export function SettingsPage() {
     <>
       <header className="page-head"><h1>Settings</h1></header>
 
-      <section className="card">
-        <h2>Audio</h2>
-        <p>{hasVoice ? 'A Mandarin voice is available on this device.' : 'No Mandarin voice was found on this device.'}</p>
-        {!hasVoice && (
-          <p className="muted">
-            On Android, open the system settings, search for “Text-to-speech”, and install the Chinese voice data for
-            Google’s speech engine. Then reopen this app in Chrome. On a computer, use Google Chrome while online.
-          </p>
-        )}
-        <label className="field">
-          Listening exercises
-          <select value={settings.audio} onChange={(e) => set({ audio: e.target.value as Settings['audio'] })}>
-            <option value="auto">When a voice is available</option>
-            <option value="on">Always</option>
-            <option value="off">Never</option>
-          </select>
-        </label>
-        <label className="field">
-          Speaking speed
-          <input type="range" min="0.5" max="1.1" step="0.05" value={settings.rate} onChange={(e) => set({ rate: Number(e.target.value) })} />
-        </label>
-        <button type="button" className="button quiet" onClick={() => speak('你好，我们学习汉语。', settings.rate)}>Test the voice</button>
-      </section>
-
-      <section className="card">
-        <h2>Install on Android</h2>
-        <p>Open this page in Chrome, tap the ⋮ menu, then “Add to Home screen” and “Install”. After that it opens like an app and works offline.</p>
-      </section>
-
-      <SyncCard />
-
-      <section className="card">
-        <h2>Your progress</h2>
-        <p>{synced ? 'Progress is stored in this browser and synced through GitHub.' : 'Progress is stored only in this browser.'} A backup is a copy you keep as a file.</p>
-        <div className="row">
-          <button type="button" className="button quiet" onClick={save}>Save backup</button>
-          <label className="button quiet">
-            Restore backup
-            <input type="file" accept="application/json,.json" className="visually-hidden" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} />
+      <div className="side">
+        <section className="card">
+          <h2>Audio</h2>
+          <p>{hasVoice ? 'A Mandarin voice is available on this device.' : 'No Mandarin voice was found on this device.'}</p>
+          {!hasVoice && (
+            <p className="muted">
+              On Android, open the system settings, search for “Text-to-speech”, and install the Chinese voice data for
+              Google’s speech engine. Then reopen this app in Chrome. On a computer, use Google Chrome while online.
+            </p>
+          )}
+          <label className="field">
+            Listening exercises
+            <select value={settings.audio} onChange={(e) => set({ audio: e.target.value as Settings['audio'] })}>
+              <option value="auto">When a voice is available</option>
+              <option value="on">Always</option>
+              <option value="off">Never</option>
+            </select>
           </label>
-          <button type="button" className="button danger" onClick={reset}>Delete progress</button>
-        </div>
-        <p role="status">{message}</p>
-      </section>
+          <label className="field">
+            Speaking speed
+            <input type="range" min="0.5" max="1.1" step="0.05" value={settings.rate} onChange={(e) => set({ rate: Number(e.target.value) })} />
+          </label>
+          <button type="button" className="button quiet" onClick={() => speak('你好，我们学习汉语。', settings.rate)}>Test the voice</button>
+        </section>
+
+        <section className="card">
+          <h2>Install the app</h2>
+          <p>Installed, it opens in its own window and works offline.</p>
+          <ul className="install">
+            <li><strong>Android:</strong> in Chrome, tap the ⋮ menu, then “Add to Home screen” and “Install”.</li>
+            <li><strong>Computer:</strong> in Chrome or Edge, click the install icon at the right of the address bar.</li>
+            <li><strong>iPad or iPhone:</strong> in Safari, tap Share, then “Add to Home Screen”.</li>
+          </ul>
+        </section>
+      </div>
+
+      <div className="side">
+        <SyncCard />
+
+        <section className="card">
+          <h2>Your progress</h2>
+          <p>{synced ? 'Progress is stored in this browser and synced through GitHub.' : 'Progress is stored only in this browser.'} A backup is a copy you keep as a file.</p>
+          <div className="row">
+            <button type="button" className="button quiet" onClick={save}>Save backup</button>
+            <label className="button quiet">
+              Restore backup
+              <input type="file" accept="application/json,.json" className="visually-hidden" onChange={(e) => { void restore(e.target.files?.[0]); e.target.value = '' }} />
+            </label>
+            <button type="button" className="button danger" onClick={reset}>Delete progress</button>
+          </div>
+          <p role="status">{message}</p>
+        </section>
+      </div>
     </>
   )
 }

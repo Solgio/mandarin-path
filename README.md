@@ -1,6 +1,6 @@
 # Mandarin Path
 
-Learn Mandarin Chinese from zero, in chapters that follow the HSK levels. It runs in the browser, installs on Android, and works offline.
+Learn Mandarin Chinese from zero, in chapters that follow the HSK levels. It runs in the browser on phones, tablets and computers, can be installed, and works offline.
 
 **Open the app: https://solgio.github.io/mandarin-path/**
 
