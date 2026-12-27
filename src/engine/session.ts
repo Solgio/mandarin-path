@@ -1,6 +1,6 @@
 import { chapterIndex, chapters, type Chapter } from '../content'
 import {
-  introExercise, makeExercise, matchExercise, sentenceKey, shuffle, type Context, type Exercise,
+  introExercise, makeExercise, matchExercise, sentenceKey, shuffle, singleTone, type Context, type Exercise,
 } from './exercises'
 import { DAY, passed, weakSpots, type Progress, type Step, type Tag } from './memory'
 
@@ -20,6 +20,7 @@ function trains(key: string): Tag[] {
   if (skill === 'build') return ['order', 'grammar']
   if (skill === 'recall' || skill === 'write') return ['character']
   if (skill === 'speak') return ['speaking']
+  if (skill === 'tone') return ['tone', 'speaking']
   return ['meaning']
 }
 
@@ -85,7 +86,8 @@ export function buildStep(chapter: Chapter, step: Step, ctx: Context): Exercise[
   let out: Exercise[] = []
   switch (step) {
     case 'sounds':
-      out = make([...soundKeys(8), ...sentenceKeys('speak', 4)], ctx)
+      // Without a voice there is nothing to hear, so practise saying the words instead.
+      out = make(ctx.audio ? soundKeys(10) : some(chapter.words, 5).map((w) => `w|${w.h}|speak`), ctx)
       break
     case 'words': {
       const batch = nextWords(chapter, progress)
@@ -101,6 +103,13 @@ export function buildStep(chapter: Chapter, step: Step, ctx: Context): Exercise[
       break
     case 'listening':
       out = make([...sentenceKeys('listen', 8), ...dialogueKeys], ctx)
+      break
+    case 'speaking':
+      out = make([
+        ...some(chapter.words.filter(singleTone), 4).map((w) => `w|${w.h}|tone`),
+        ...some(chapter.words.filter((w) => !singleTone(w)), 3).map((w) => `w|${w.h}|speak`),
+        ...sentenceKeys('speak', 4),
+      ], ctx)
       break
     case 'writing':
       out = make([...some(chapter.words, 6).map((w) => `w|${w.h}|recall`), ...sentenceKeys('write', 6)], ctx)

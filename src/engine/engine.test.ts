@@ -159,7 +159,7 @@ describe('exercises', () => {
 })
 
 describe('sessions', () => {
-  const steps: Step[] = ['sounds', 'words', 'grammar', 'listening', 'writing', 'checkpoint']
+  const steps: Step[] = ['sounds', 'words', 'grammar', 'listening', 'speaking', 'writing', 'checkpoint']
 
   it('builds every step of every chapter, with and without audio', () => {
     for (const c of chapters) for (const step of steps) for (const audio of [true, false]) {
@@ -194,6 +194,13 @@ describe('sessions', () => {
     expect(queue[4].key).toBe(key)
     queue = requeue(requeue(queue, 4, key, ctx), 8, key, ctx)
     expect(queue).toHaveLength(size + 2)
+  })
+
+  it('mixes tones, words and sentences in every speaking step', () => {
+    for (const c of chapters) {
+      const kinds = buildStep(c, 'speaking', context()).map((e) => e.key.split('|')[0] + e.key.split('|')[2])
+      expect(new Set(kinds), c.id).toEqual(new Set(['wtone', 'wspeak', 'sspeak']))
+    }
   })
 
   it('unlocks the next chapter at 80%', () => {

@@ -3,11 +3,11 @@ import {
   type Check, type Dialogue, type Sentence, type Sound, type Word,
 } from '../content'
 import { confusion, type Outcome, type Progress, type Tag } from './memory'
-import { comparePinyin, normalizePinyin, stripTones } from './pinyin'
+import { comparePinyin, normalizePinyin, stripTones, syllables } from './pinyin'
 
 /*
  * Every exercise is rebuilt from a short key, which is also what the memory stores:
- *   w|忙|read     a word    (read, listen, pinyin, recall)
+ *   w|忙|read     a word    (read, listen, pinyin, recall, speak, tone)
  *   s|我很忙。|build  a sentence (build, listen, write, speak)
  *   g|hen-1       a grammar check
  *   p|妈          a sound, heard among similar ones
@@ -43,6 +43,7 @@ export type Exercise = Base & (
   | { kind: 'order'; tiles: string[]; answers: string[] }
   | { kind: 'match'; pairs: Word[] }
   | { kind: 'speak'; say: string }
+  | { kind: 'tone'; say: string; tone: 1 | 2 | 3 | 4 }
 )
 
 export interface Context {
@@ -142,6 +143,12 @@ export function makeExercise(key: string, ctx: Context): Exercise | null {
   return null
 }
 
+/** The tone of a one-syllable word. Null for longer words and the neutral tone. */
+export function singleTone(word: Word) {
+  const [first, ...rest] = syllables(word.p)
+  return rest.length || first.tone === 5 ? null : (first.tone as 1 | 2 | 3 | 4)
+}
+
 function wordExercise(word: Word, skill: string, key: string, strong: boolean, ctx: Context): Exercise | null {
   const reveal = { hanzi: word.h, p: word.p, en: word.en }
   const pick = (byEar: boolean, label: (w: Word) => string, hanzi = false): Option[] =>
@@ -180,6 +187,14 @@ function wordExercise(word: Word, skill: string, key: string, strong: boolean, c
             kind: 'choice', key, tag: 'character', instruction: 'Pick the Chinese word',
             text: word.en, reveal, options: pick(false, (w) => w.h, true),
           }
+    case 'speak':
+      return { kind: 'speak', key, tag: 'speaking', instruction: 'Say it aloud', hanzi: word.h, text: word.en, say: word.h, reveal }
+    case 'tone': {
+      const tone = singleTone(word)
+      return tone && {
+        kind: 'tone', key, tag: 'tone', instruction: 'Say it with the right tone', hanzi: word.h, text: word.en, say: word.h, tone, reveal,
+      }
+    }
   }
   return null
 }

@@ -32,7 +32,7 @@ export interface Outcome {
   note?: string
 }
 
-export type Step = 'sounds' | 'words' | 'grammar' | 'listening' | 'writing' | 'checkpoint'
+export type Step = 'sounds' | 'words' | 'grammar' | 'listening' | 'speaking' | 'writing' | 'checkpoint'
 
 export interface Settings {
   audio: 'auto' | 'on' | 'off'

@@ -37,7 +37,8 @@ export const stopSpeaking = () => synth?.cancel()
 
 interface Recognizer {
   lang: string
-  onresult: (e: { results: { [i: number]: { [i: number]: { transcript: string } } } }) => void
+  maxAlternatives: number
+  onresult: (e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void
   onerror: (e: { error: string }) => void
   onend: () => void
   start(): void
@@ -48,12 +49,13 @@ const Recognition = scope.SpeechRecognition ?? scope.webkitSpeechRecognition
 
 export const canRecognize = Recognition !== undefined
 
-/** Listens once. Resolves with the recognised characters; rejects with a message to show. */
-export function recognize(): { result: Promise<string>; cancel: () => void } {
+/** Listens once. Resolves with the recogniser's best guesses; rejects with a message to show. */
+export function recognize(): { result: Promise<string[]>; cancel: () => void } {
   const r = new Recognition!()
   r.lang = 'zh-CN'
-  const result = new Promise<string>((resolve, reject) => {
-    r.onresult = (e) => resolve(e.results[0][0].transcript)
+  r.maxAlternatives = 5
+  const result = new Promise<string[]>((resolve, reject) => {
+    r.onresult = (e) => resolve(Array.from(e.results[0], (guess) => guess.transcript))
     r.onerror = (e) => reject(new Error(
       e.error === 'not-allowed' ? 'Allow the microphone for this site to record.'
         : e.error === 'network' ? 'Speech recognition needs an internet connection.'
