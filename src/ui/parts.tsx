@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 import { joined, sentencePinyin, type Sentence } from '../content'
 import { audioOn, speak, useHasVoice } from '../lib/speech'
 import { useProgress } from '../lib/store'
+import { syllables } from '../engine/pinyin'
+import { Icon } from './icons'
 
 export function useAudio() {
   const { settings } = useProgress()
@@ -20,10 +22,11 @@ export const Rich = ({ text }: { text: string }) =>
 export const Zh = ({ children, className = '' }: { children: ReactNode; className?: string }) =>
   <span lang="zh-CN" className={`zh ${className}`}>{children}</span>
 
-const Speaker = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16.5 8.5a5 5 0 0 1 0 7" />
-  </svg>
+/** Pinyin with each syllable in the colour of its tone. */
+export const Pinyin = ({ p, className = '' }: { p: string; className?: string }) => (
+  <span className={`pinyin ${className}`}>
+    {syllables(p).map((s, i) => <span key={i} className={`t${s.tone}`}>{s.text}</span>)}
+  </span>
 )
 
 export function PlayButton({ text, label }: { text: string; label?: string }) {
@@ -31,7 +34,7 @@ export function PlayButton({ text, label }: { text: string; label?: string }) {
   if (!audio.on) return null
   return (
     <button type="button" className="icon-button" aria-label={label ?? `Listen: ${text}`} onClick={() => audio.play(text)}>
-      <Speaker />
+      <Icon name="speaker" />
     </button>
   )
 }
@@ -48,7 +51,7 @@ export const Example = ({ s }: { s: Sentence }) => (
     <PlayButton text={joined(s)} />
     <div>
       <Zh className="example-zh">{joined(s)}</Zh>
-      <div className="pinyin">{sentencePinyin(s.t)}</div>
+      <div><Pinyin p={sentencePinyin(s.t)} /></div>
       <div className="muted">{s.en}</div>
     </div>
   </li>

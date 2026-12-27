@@ -38,7 +38,7 @@ export function SettingsPage() {
     <>
       <header className="page-head"><h1>Settings</h1></header>
 
-      <section>
+      <section className="card">
         <h2>Audio</h2>
         <p>{hasVoice ? 'A Mandarin voice is available on this device.' : 'No Mandarin voice was found on this device.'}</p>
         {!hasVoice && (
@@ -62,12 +62,12 @@ export function SettingsPage() {
         <button type="button" className="button quiet" onClick={() => speak('你好，我们学习汉语。', settings.rate)}>Test the voice</button>
       </section>
 
-      <section>
+      <section className="card">
         <h2>Install on Android</h2>
         <p>Open this page in Chrome, tap the ⋮ menu, then “Add to Home screen” and “Install”. After that it opens like an app and works offline.</p>
       </section>
 
-      <section>
+      <section className="card">
         <h2>Your progress</h2>
         <p>Progress is stored only in this browser. Save a backup to move it to another device.</p>
         <div className="row">

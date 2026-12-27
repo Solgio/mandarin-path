@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
 import { chapterIndex, chapters } from '../content'
 import type { Context } from '../engine/exercises'
-import type { Step, Tag } from '../engine/memory'
-import { buildRepair, buildReview, buildStep, unlocked } from '../engine/session'
+import { dayKey, streak, type Step, type Tag } from '../engine/memory'
+import { buildRepair, buildReview, buildStep, openMistakes, unlocked } from '../engine/session'
 import { getProgress, useProgress } from '../lib/store'
 import { stopSpeaking } from '../lib/speech'
 import { ChapterPage } from './Chapter'
 import { Home } from './Home'
 import { Mistakes } from './Mistakes'
-import { useAudio } from './parts'
+import { Icon, type IconName } from './icons'
+import { useAudio, Zh } from './parts'
 import { Session } from './Session'
 import { SettingsPage } from './Settings'
 import { ToneLab } from './ToneLab'
@@ -27,7 +28,36 @@ function useRoute() {
   return hash.replace(/^#\/?/, '').split('/')
 }
 
-const NAV = [['', 'Course'], ['mistakes', 'Mistakes'], ['tones', 'Tones'], ['settings', 'Settings']]
+const NAV: [string, string, IconName][] = [
+  ['', 'Learn', 'learn'], ['mistakes', 'Mistakes', 'mistakes'], ['tones', 'Tones', 'tones'], ['settings', 'Settings', 'settings'],
+]
+const DAILY_GOAL = 40
+
+function Header() {
+  const progress = useProgress()
+  const now = Date.now()
+  const today = progress.days[dayKey(now)] ?? 0
+  const share = Math.min(today / DAILY_GOAL, 1)
+  const days = streak(progress, now)
+  return (
+    <header className="app-head">
+      <a className="brand" href="#/">
+        <Zh className="seal">文</Zh>
+        <span><strong>Mandarin Path</strong><span className="level-badge">HSK 1</span></span>
+      </a>
+      <span className="streak" role="img" aria-label={`${days} ${days === 1 ? 'day' : 'days'} in a row`}>
+        <Icon name="flame" size={16} />{days}
+      </span>
+      <span className="ring" role="img" aria-label={`${today} of ${DAILY_GOAL} answers today`} title={`${today} of ${DAILY_GOAL} answers today`}>
+        <svg viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="15" />
+          {share > 0 && <circle className="ring-value" cx="18" cy="18" r="15" pathLength="100" strokeDasharray={`${share * 100} 100`} />}
+        </svg>
+        <span>{today}</span>
+      </span>
+    </header>
+  )
+}
 
 /** Builds the session once, when it opens, so that saving answers does not reshuffle it. */
 function SessionRoute({ route }: { route: string[] }) {
@@ -58,9 +88,13 @@ export function App() {
   }
   return (
     <div className="shell">
+      <Header />
       <nav className="nav" aria-label="Main">
-        {NAV.map(([path, label]) => (
-          <a key={path} href={`#/${path}`} aria-current={page === path || (path === '' && page === 'chapter') ? 'page' : undefined}>{label}</a>
+        {NAV.map(([path, label, icon]) => (
+          <a key={path} href={`#/${path}`} aria-current={page === path || (path === '' && page === 'chapter') ? 'page' : undefined}>
+            <Icon name={icon} />{label}
+            {path === 'mistakes' && openMistakes(progress).length > 0 && <span className="dot"><span className="visually-hidden">, some open</span></span>}
+          </a>
         ))}
       </nav>
       <main>

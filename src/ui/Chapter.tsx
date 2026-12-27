@@ -2,9 +2,10 @@ import { joined, sentencePinyin, type Chapter } from '../content'
 import { PASS, type Step } from '../engine/memory'
 import { nextChapter, wordsSeen } from '../engine/session'
 import { useProgress } from '../lib/store'
-import { Example, go, PlayButton, Rich, useAudio, Zh } from './parts'
+import { Icon } from './icons'
+import { Example, go, Pinyin, PlayButton, Rich, useAudio, Zh } from './parts'
 
-const STEPS: { step: Step; title: string; about: string }[] = [
+export const STEPS: { step: Step; title: string; about: string }[] = [
   { step: 'sounds', title: 'Sounds', about: 'Tell similar sounds apart, then speak' },
   { step: 'words', title: 'Words', about: 'Five words at a time' },
   { step: 'grammar', title: 'Grammar', about: 'Patterns and sentence building' },
@@ -34,8 +35,8 @@ export function ChapterPage({ chapter }: { chapter: Chapter }) {
   return (
     <>
       <header className="page-head">
-        <a href="#/" className="back">Course</a>
-        <h1>{chapter.title}</h1>
+        <a href="#/" className="back">Learn</a>
+        <h1>{chapter.title} <Zh className="title-zh">{chapter.zh}</Zh></h1>
         <p className="muted">{chapter.goal}</p>
       </header>
 
@@ -45,7 +46,8 @@ export function ChapterPage({ chapter }: { chapter: Chapter }) {
           {STEPS.map(({ step, title, about }) => (
             <li key={step} className={done(step) ? 'done' : step === upNext ? 'current' : ''}>
               <button type="button" onClick={() => go(`/practice/${chapter.id}/${step}`)}>
-                <span><strong>{title}</strong><span className="muted">{about}</span></span>
+                <span className="tile-icon"><Icon name={step} /></span>
+                <span className="step-text"><strong>{title}</strong><span className="muted">{about}</span></span>
                 <span className="step-status">{status(step)}</span>
               </button>
             </li>
@@ -64,7 +66,7 @@ export function ChapterPage({ chapter }: { chapter: Chapter }) {
               <div key={group[0].h} className="sound-group">
                 {group.map((s) => (
                   <button key={s.h} type="button" className="sound" disabled={!audio.on} onClick={() => audio.play(s.h)}>
-                    <span className="pinyin">{s.p}</span><Zh>{s.h}</Zh>
+                    <Pinyin p={s.p} /><Zh>{s.h}</Zh>
                   </button>
                 ))}
               </div>
@@ -88,7 +90,7 @@ export function ChapterPage({ chapter }: { chapter: Chapter }) {
               <li key={w.h}>
                 <PlayButton text={w.h} />
                 <Zh className="word-zh">{w.h}</Zh>
-                <span><span className="pinyin">{w.p}</span> <span className="muted">{w.en}</span></span>
+                <span><Pinyin p={w.p} /> <span className="muted">{w.en}</span></span>
               </li>
             ))}
           </ul>
@@ -103,7 +105,7 @@ export function ChapterPage({ chapter }: { chapter: Chapter }) {
                 <div>
                   <span className="muted small">{l.who}</span><br />
                   <Zh className="example-zh">{joined(l.t)}</Zh>
-                  <div className="pinyin">{sentencePinyin(l.t)}</div>
+                  <div><Pinyin p={sentencePinyin(l.t)} /></div>
                   <div className="muted">{l.en}</div>
                 </div>
               </li>

@@ -3,7 +3,7 @@ import { makeExercise } from '../engine/exercises'
 import { weakSpots, type Tag } from '../engine/memory'
 import { openMistakes } from '../engine/session'
 import { useProgress } from '../lib/store'
-import { go, PlayButton, Zh } from './parts'
+import { go, Pinyin, PlayButton, Zh } from './parts'
 
 export const TAGS: Record<Tag, { name: string; tip: string }> = {
   tone: { name: 'Tones', tip: 'Say the word aloud before you type it. The Tones page shows the shape of your own voice.' },
@@ -14,6 +14,14 @@ export const TAGS: Record<Tag, { name: string; tip: string }> = {
   order: { name: 'Word order', tip: 'Remember: who, when, where, what.' },
   grammar: { name: 'Grammar', tip: 'Open the grammar theory of the chapter again, then retry.' },
   speaking: { name: 'Speaking', tip: 'Listen, repeat straight away, and exaggerate the tones.' },
+}
+
+function ago(time: number) {
+  const hours = Math.floor((Date.now() - time) / 3_600_000)
+  if (hours < 1) return 'just now'
+  if (hours < 24) return `${hours} h ago`
+  const days = Math.floor(hours / 24)
+  return days === 1 ? 'yesterday' : `${days} days ago`
 }
 
 export function Mistakes() {
@@ -44,7 +52,7 @@ export function Mistakes() {
       </header>
 
       {spots.length > 0 && (
-        <section>
+        <section className="card">
           <h2>Last two weeks</h2>
           <ul className="plain spots">
             {spots.map(([tag, count]) => (
@@ -65,20 +73,24 @@ export function Mistakes() {
       <section>
         <h2>{open.length ? `${open.length} open` : 'All fixed'}</h2>
         {open.length > 0 && <button type="button" className="button" onClick={() => go('/repair')}>Fix mistakes</button>}
-        <ul className="plain mistake-list">
+        <ul className="plain mistake-cards">
           {open.map((key) => {
             const ex = makeExercise(key, { progress, audio: true, random: Math.random })
             const m = last.get(key)
             if (!ex) return null
             return (
               <li key={key}>
-                {ex.reveal.hanzi && <PlayButton text={ex.reveal.hanzi} />}
                 <div>
-                  {ex.reveal.hanzi && <Zh className="example-zh">{ex.reveal.hanzi}</Zh>}
-                  {ex.reveal.p && <span className="pinyin"> {ex.reveal.p}</span>}
+                  <div className="mistake-top">
+                    {ex.reveal.hanzi && <Zh className="mistake-zh">{ex.reveal.hanzi}</Zh>}
+                    <span className="tag missed">{progress.items[key].lapses}× missed</span>
+                  </div>
+                  {ex.reveal.p && <Pinyin p={ex.reveal.p} />}
                   <div className="muted">{ex.dialogue ? `${ex.text} ${ex.reveal.en}` : ex.reveal.en}</div>
                   {m?.given && <div className="small">You answered: <s>{m.given}</s></div>}
+                  {m && <div className="muted small">{TAGS[m.tag].name}, last missed {ago(m.at)}</div>}
                 </div>
+                {ex.reveal.hanzi && <PlayButton text={ex.reveal.hanzi} />}
               </li>
             )
           })}

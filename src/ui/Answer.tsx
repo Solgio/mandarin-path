@@ -7,7 +7,7 @@ import { normalizePinyin } from '../engine/pinyin'
 import { taughtWords } from '../engine/session'
 import { canRecognize, recognize, stopSpeaking } from '../lib/speech'
 import { getProgress } from '../lib/store'
-import { PlayButton, Zh } from './parts'
+import { Pinyin, PlayButton, Zh } from './parts'
 
 interface Props {
   ex: Exercise
@@ -36,7 +36,8 @@ function Choice({ ex, result, onSubmit }: Graded<'choice'>) {
   useEffect(() => {
     if (result) return
     const onKey = (e: KeyboardEvent) => {
-      const option = ex.options[Number(e.key) - 1]
+      const letter = 'abcd'.indexOf(e.key.toLowerCase())
+      const option = ex.options[letter >= 0 ? letter : Number(e.key) - 1]
       if (option && !e.ctrlKey && !e.metaKey && !e.altKey) onSubmit(option.label)
     }
     addEventListener('keydown', onKey)
@@ -44,11 +45,12 @@ function Choice({ ex, result, onSubmit }: Graded<'choice'>) {
   }, [ex, result, onSubmit])
   return (
     <div className={`options ${ex.options.every((o) => o.label.length < 8) ? 'short' : ''}`}>
-      {ex.options.map((o) => {
+      {ex.options.map((o, i) => {
         const state = !result ? '' : o.right ? 'right' : o.label === result.given ? 'wrong' : 'other'
         return (
           <button key={o.label} type="button" disabled={result !== null} className={`option ${state}`} onClick={() => onSubmit(o.label)}>
-            {o.hanzi ? <Zh>{o.label}</Zh> : o.label}
+            {o.hanzi ? <Zh>{o.label}</Zh> : <span>{o.label}</span>}
+            <span className="letter" aria-hidden="true">{'ABCD'[i]}</span>
           </button>
         )
       })}
@@ -127,6 +129,7 @@ function Order({ ex, result, onSubmit }: Graded<'order'>) {
   return (
     <>
       <div className="tray" aria-label="Your sentence">
+        {!picked.length && <span className="muted small">Tap the words below to build the sentence</span>}
         {picked.map((i) => tile(i, () => setPicked(picked.filter((x) => x !== i))))}
       </div>
       <div className="tiles">
@@ -214,7 +217,7 @@ function Speak({ ex, onDone }: { ex: Of<'speak'>; onDone: (o: Outcome[]) => void
 
   return (
     <>
-      <p className="pinyin speak-pinyin">{ex.reveal.p} <PlayButton text={ex.say} /></p>
+      <p className="speak-pinyin"><Pinyin p={ex.reveal.p ?? ''} /> <PlayButton text={ex.say} /></p>
       {canRecognize && (
         <>
           <button type="button" className="button quiet" disabled={listening} onClick={() => void listen()}>

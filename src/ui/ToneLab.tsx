@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { classifyTone, recordTone, TONE_SHAPES } from '../lib/pitch'
+import { Icon } from './icons'
 import { useAudio, Zh } from './parts'
 
 type Tone = 1 | 2 | 3 | 4
@@ -67,6 +68,7 @@ export function ToneLab() {
           <button key={t} type="button" aria-pressed={t === tone} className={`tone-${t}`} onClick={() => choose(set, t)}>
             <span className="pinyin">{SETS[set][t - 1][1]}</span>
             <Zh>{SETS[set][t - 1][0]}</Zh>
+            <span className="tone-name">{SHAPE_NAMES[t]}</span>
           </button>
         ))}
       </div>
@@ -81,7 +83,7 @@ export function ToneLab() {
       </figure>
 
       <div className="row">
-        {audio.on && <button type="button" className="button quiet" onClick={() => audio.play(hanzi)}>Listen to {pinyin}</button>}
+        {audio.on && <button type="button" className="button quiet" onClick={() => audio.play(hanzi)}><Icon name="speaker" /> {pinyin}</button>}
         <button type="button" className="button" disabled={state !== 'idle'} onClick={() => void record()}>
           {state === 'recording' ? `Say ${pinyin} now` : state === 'starting' ? 'Starting microphone' : 'Record'}
         </button>

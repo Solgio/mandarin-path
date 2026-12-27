@@ -4,7 +4,8 @@ import { PASS, record, recordStep, type Outcome, type Step } from '../engine/mem
 import { requeue } from '../engine/session'
 import { getProgress, update } from '../lib/store'
 import { Answer } from './Answer'
-import { go, Grid, PlayButton, useAudio, Zh } from './parts'
+import { Icon } from './icons'
+import { go, Grid, Pinyin, PlayButton, useAudio, Zh } from './parts'
 import { DialoguePlayer } from './DialoguePlayer'
 import { TAGS } from './Mistakes'
 
@@ -112,7 +113,7 @@ export function Session({ title, back, queue: initial, chapter, step }: Props) {
                     <li key={m.key}>
                       <div>
                         {e.reveal.hanzi && <Zh className="example-zh">{e.reveal.hanzi}</Zh>}{' '}
-                        <span className="pinyin">{e.reveal.p}</span>
+                        <Pinyin p={e.reveal.p ?? ''} />
                         <div className="muted">{e.reveal.en}</div>
                       </div>
                       <span className="tag">{TAGS[m.tag].name}</span>
@@ -137,12 +138,12 @@ export function Session({ title, back, queue: initial, chapter, step }: Props) {
         </div>
       </header>
 
-      <div className="session-body" key={at}>
+      <div className="session-body card" key={at}>
         <p className="instruction">{ex.instruction}</p>
         {ex.kind === 'intro' ? (
           <div className="intro">
             <Grid hanzi={ex.word.h} />
-            <p className="intro-pinyin pinyin">{ex.word.p} <PlayButton text={ex.word.h} /></p>
+            <p className="intro-pinyin"><Pinyin p={ex.word.p} /> <PlayButton text={ex.word.h} /></p>
             <p className="intro-en">{ex.word.en}</p>
           </div>
         ) : (
@@ -150,7 +151,7 @@ export function Session({ title, back, queue: initial, chapter, step }: Props) {
             {ex.dialogue && <DialoguePlayer dialogue={ex.dialogue} reveal={result !== null} />}
             {ex.audio && (
               <div className="listen">
-                <button type="button" className="listen-main" onClick={() => audio.play(ex.audio!)}>Play</button>
+                <button type="button" className="listen-main" aria-label="Play" onClick={() => audio.play(ex.audio!)}><Icon name="speaker" size={36} /></button>
                 <button type="button" className="button quiet" onClick={() => audio.playSlow(ex.audio!)}>Slowly</button>
               </div>
             )}
@@ -168,7 +169,7 @@ export function Session({ title, back, queue: initial, chapter, step }: Props) {
             {result.note && <p>{result.note}</p>}
             {(!result.ok || ex.kind === 'type' || ex.tag === 'listening' || ex.tag === 'tone') && (
               <p className="reveal">
-                {ex.reveal.hanzi && <Zh>{ex.reveal.hanzi}</Zh>} {ex.reveal.p && <span className="pinyin">{ex.reveal.p}</span>}
+                {ex.reveal.hanzi && <Zh>{ex.reveal.hanzi}</Zh>} {ex.reveal.p && <Pinyin p={ex.reveal.p} />}
                 {ex.reveal.en && <span className="reveal-en">{ex.reveal.en}</span>}
               </p>
             )}
