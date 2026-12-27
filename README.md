@@ -11,6 +11,7 @@ Learn Mandarin Chinese from zero, in chapters that follow the HSK levels. It run
 - **Mistakes shape practice:** each error is saved with its cause (wrong tone, wrong sound, wrong order). It returns in the same session, in later chapters and in spaced review until it is answered correctly twice. Words you confuse become each other's wrong options.
 - **Speaking check:** say a word or sentence and see which syllables were understood. Single syllables are checked for tone from the pitch of your voice.
 - **Tone lab:** records a syllable and draws the pitch of your voice against the target tone, on the device.
+- **Handwriting:** a separate section to write the words of each chapter with a finger, a pen or the mouse. Each stroke is checked for order, direction and shape: first tracing, then from memory. Words return when they are due.
 - **Character input without a Chinese keyboard:** type `wohenmang` and pick 我, 很, 忙.
 
 Content so far: HSK 1 complete, with all 300 words of its word list in fourteen chapters, and the first six chapters of HSK 2.
@@ -46,5 +47,7 @@ Every push to `main` is checked and deployed to GitHub Pages.
 **To add a chapter**, write `src/content/ch21.ts` like the others and append it in `src/content/index.ts`. Exercises are generated from it. The tests check that pinyin matches the HSK lists and that no sentence uses a word that has not been taught.
 
 ## Credits
+
+Handwriting uses [Hanzi Writer](https://github.com/chanind/hanzi-writer) (MIT). Its stroke data comes from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) and is under the Arphic Public License, which is shipped with the app as `ARPHICPL.TXT`. The build includes only the characters of the course.
 
 The HSK word lists and the character readings come from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT, see `src/content/hsk1-list.LICENSE`).

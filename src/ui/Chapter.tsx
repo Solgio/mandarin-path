@@ -54,6 +54,7 @@ export function ChapterPage({ chapter }: { chapter: Chapter }) {
             </li>
           ))}
         </ul>
+        <a href={`#/write/${chapter.id}`}>Write these words by hand</a>
         {done('checkpoint') && next && <a className="button" href={`#/chapter/${next.id}`}>Next: {next.title}</a>}
       </section>
 

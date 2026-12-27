@@ -6,6 +6,7 @@ import { buildRepair, buildReview, buildStep, currentLevel, openMistakes, unlock
 import { getProgress, useProgress } from '../lib/store'
 import { useSync } from '../lib/sync'
 import { needsAttention } from './Sync'
+import { WriteChapter, WriteHome, WriteRoute } from './Write'
 import { stopSpeaking } from '../lib/speech'
 import { ChapterPage } from './Chapter'
 import { Home } from './Home'
@@ -31,7 +32,7 @@ function useRoute() {
 }
 
 const NAV: [string, string, IconName][] = [
-  ['', 'Learn', 'learn'], ['mistakes', 'Mistakes', 'mistakes'], ['tones', 'Tones', 'tones'], ['settings', 'Settings', 'settings'],
+  ['', 'Learn', 'learn'], ['write', 'Write', 'brush'], ['mistakes', 'Mistakes', 'mistakes'], ['tones', 'Tones', 'tones'], ['settings', 'Settings', 'settings'],
 ]
 const DAILY_GOAL = 40
 /** Whether the wide menu is folded. It depends on the screen, so it is not part of the synced progress. */
@@ -97,7 +98,9 @@ export function App() {
     setFolded(!folded)
   }
 
-  const view = page === 'chapter' && open ? 'chapter' : ['mistakes', 'tones', 'settings'].includes(page) ? page : 'home'
+  if (page === 'write' && ((step && open) || id === 'review')) return <WriteRoute key={route.join('/')} route={route} />
+
+  const view = page === 'chapter' && open ? 'chapter' : page === 'write' && open ? 'write-chapter' : ['write', 'mistakes', 'tones', 'settings'].includes(page) ? page : 'home'
   return (
     <div className={folded ? 'shell folded' : 'shell'}>
       <Header />
@@ -115,6 +118,8 @@ export function App() {
       </nav>
       <main className={`view-${view}`}>
         {view === 'chapter' ? <ChapterPage key={id} chapter={chapters[chapterIndex(id)]} />
+          : view === 'write-chapter' ? <WriteChapter key={id} chapter={chapters[chapterIndex(id)]} />
+          : view === 'write' ? <WriteHome />
           : view === 'mistakes' ? <Mistakes />
           : view === 'tones' ? <ToneLab />
           : view === 'settings' ? <SettingsPage />

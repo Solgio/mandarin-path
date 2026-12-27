@@ -75,7 +75,7 @@ export const dayKey = (time: number) => {
   return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`
 }
 
-function schedule(item: Item | undefined, ok: boolean, now: number): Item {
+export function schedule(item: Item | undefined, ok: boolean, now: number): Item {
   const it = item ?? { reps: 0, lapses: 0, ivl: 0, ease: 2.3, due: now, debt: 0 }
   if (!ok) {
     return {

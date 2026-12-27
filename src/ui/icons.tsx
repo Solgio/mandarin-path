@@ -11,6 +11,7 @@ const PATHS = {
   listening: 'M4 14v-2a8 8 0 0 1 16 0v2M4 14h3v6H4zM17 14h3v6h-3z',
   writing: 'M4 20l1-4L16 5l3 3L8 19l-4 1zM13.5 7.5l3 3',
   checkpoint: 'M5 21V4h12l-2 4 2 4H5',
+  brush: 'M20 4c-5 1.5-9 5-11 9l2 2c4-2 7.5-6 9-11zM9 13c-2.5 0-4 1.5-4 3.5 0 1.5-1 2.5-2 3 4 1 8 0 8-4.5',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   menu: 'M4 6h16M4 12h16M4 18h16',
   chevron: 'M6 9l6 6 6-6',

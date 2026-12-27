@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
 
@@ -26,7 +26,36 @@ function offline(): Plugin {
   }
 }
 
+/** Bundles the stroke data of the characters that the course teaches, out of some 9,000 available. */
+function strokes(): Plugin {
+  const id = 'virtual:strokes'
+  const source = 'node_modules/hanzi-writer-data'
+  return {
+    name: 'strokes',
+    resolveId: (name) => (name === id ? '\0' + id : undefined),
+    load(name) {
+      if (name !== '\0' + id) return
+      const chapters = readdirSync('src/content').filter((f) => /^ch\d+\.ts$/.test(f)).map((f) => join('src/content', f))
+      for (const f of chapters) this.addWatchFile(resolve(f))
+      const words = chapters.map((f) => /words: words\(`(.*?)`\)/s.exec(readFileSync(f, 'utf8'))?.[1] ?? '').join('\n')
+      const all = new Set(words.split('\n').flatMap((line) => line.split('|')[0].match(/\p{Script=Han}/gu) ?? []))
+      const characters = Object.fromEntries([...all].map((c) => {
+        const { strokes, medians } = JSON.parse(readFileSync(join(source, `${c}.json`), 'utf8'))
+        return [c, { strokes, medians }]
+      }))
+      const notice = 'Stroke data from Make Me a Hanzi and hanzi-writer-data, (C) 1999 Arphic Technology Co., Ltd., '
+        + 'under the Arphic Public License: see ARPHICPL.TXT. Changed for Mandarin Path: only the characters of the course are included.'
+      return `export default JSON.parse(${JSON.stringify(JSON.stringify({ notice, characters }))})`
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'ARPHICPL.TXT', source: readFileSync(join(source, 'ARPHICPL.TXT')) })
+    },
+  }
+}
+
 export default defineConfig({
   base: './',
-  plugins: [react(), offline()],
+  // The stroke data is one large file on purpose: it loads only in the handwriting section.
+  build: { chunkSizeWarningLimit: 800 },
+  plugins: [react(), strokes(), offline()],
 })
