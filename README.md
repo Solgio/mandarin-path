@@ -13,7 +13,7 @@ Learn Mandarin Chinese from zero, in chapters that follow the HSK levels. It run
 - **Tone lab:** records a syllable and draws the pitch of your voice against the target tone, on the device.
 - **Character input without a Chinese keyboard:** type `wohenmang` and pick 我, 很, 忙.
 
-Content so far: HSK 1 complete, with all 294 entries of its word list in fourteen chapters, and the first six chapters of HSK 2.
+Content so far: HSK 1 complete, with all 300 words of its word list in fourteen chapters, and the first six chapters of HSK 2.
 
 ## Audio
 

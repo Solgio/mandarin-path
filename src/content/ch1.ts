@@ -28,7 +28,7 @@ export const ch1: Chapter = {
 大家 | dàjiā | everyone
 老师 | lǎoshī | teacher
 好 | hǎo | good, well
-*你好 | nǐhǎo | hello
+你好 | nǐhǎo | hello
 很 | hěn | very
 忙 | máng | busy
 不 | bù | not, no

@@ -38,6 +38,7 @@ export const ch20: Chapter = {
 正在 | zhèngzài | in the middle of (doing)
 时间 | shíjiān | time
 事 | shì | matter, thing to do
+没事 | méishì | it's nothing; to be free
 去年 | qùnián | last year
 明年 | míngnián | next year`),
   grammar: [
@@ -62,12 +63,14 @@ export const ch20: Chapter = {
       body: [
         '**有时间** means “to have time”. What you have time for simply follows: 我没有时间去玩.',
         '**有事** means you have something to do. It is a polite way to decline without explaining: 对不起，我有事.',
+        '**没事** is the opposite: “to have nothing on”. It is also a common reply to 对不起: “it’s nothing, never mind”.',
       ],
       examples: sentences(`
 你 有 时间 喝 茶 吗？ | Do you have time to drink tea?`),
       checks: [
         { id: 'shijian-1', kind: 'judge', q: 'Which sentence is correct?', en: 'I have no time to watch television.', options: ['我没有时间看电视。', '我不有时间看电视。', '我看电视没有时间吗。'], why: '有 is negated with 没, and the activity follows 时间.' },
         { id: 'shijian-2', kind: 'gap', q: '对不起，我今天有 ___ 。', en: 'Sorry, I have something to do today.', options: ['事', '歌', '明年'], why: '有事 is the usual polite excuse.' },
+        { id: 'shijian-3', kind: 'judge', q: 'Someone says 对不起. What is a natural reply?', en: 'Never mind.', options: ['没事。', '不客气。', '再见。'], why: '不客气 answers 谢谢. For an apology say 没事 or 没关系.' },
       ],
     },
     {
@@ -108,6 +111,7 @@ export const ch20: Chapter = {
 这 个 歌 很 好听。 | This song is pleasant to listen to.
 你 晚上 有 时间 吗？ | Do you have time in the evening? | 晚上 你 有 时间 吗？
 对不起， 我 有 事。 | Sorry, I have something to do.
+我 明天 没事， 我们 去 玩 吧。 | I am free tomorrow, let us go out and have fun. | 明天 我 没事， 我们 去 玩 吧。
 我 明年 想 去 中国。 | I would like to go to China next year. | 明年 我 想 去 中国。
 去年 我 在 英国 学习。 | Last year I studied in Britain. | 我 去年 在 英国 学习。
 出租车 在 那边。 | The taxi is over there.

@@ -41,6 +41,9 @@ export const ch16: Chapter = {
 边 | biān | side
 外边 | wàibian | outside
 些 | xiē | (measure word for several)
+这个 | zhège | this one
+那个 | nàge | that one
+哪个 | nǎge | which one
 这些 | zhèxiē | these
 那些 | nàxiē | those
 哪些 | nǎxiē | which ones
@@ -81,12 +84,14 @@ export const ch16: Chapter = {
       body: [
         '**些** replaces the measure word for several things: 这些书, “these books”.',
         'So there is no 个 or 本 after it, and no number.',
+        'For a single thing you can use **这个**, **那个** and **哪个** alone: 这个是我的, “this one is mine”.',
       ],
       examples: sentences(`
 那些 椅子 很 贵。 | Those chairs are expensive.`),
       checks: [
         { id: 'xie-1', kind: 'judge', q: 'Which sentence is correct?', en: 'These books are mine.', options: ['这些书是我的。', '这些本书是我的。', '这书些是我的。'], why: '些 takes the place of the measure word.' },
         { id: 'xie-2', kind: 'gap', q: '___ 东西是你的？', en: 'Which things are yours?', options: ['哪些', '喂', '外边'], why: '哪些 asks “which ones?”' },
+        { id: 'xie-3', kind: 'gap', q: '我不要这个，我要 ___ 。', en: 'I don’t want this one, I want that one.', options: ['那个', '哪个', '那些书'], why: '那个 points to one thing further away. 哪个 is a question.' },
       ],
     },
   ],
@@ -102,6 +107,8 @@ export const ch16: Chapter = {
 这些 东西 是 谁 的？ | Whose things are these?
 那些 书 都 是 我 的。 | Those books are all mine.
 哪些 杯子 是 你 的？ | Which cups are yours?
+哪个 房间 是 你 的？ | Which room is yours? | 你 的 房间 是 哪个？
+这个 是 我 的， 那个 是 他 的。 | This one is mine, that one is his.
 你 的 电话 是 多少？ | What is your phone number? | 你 电话 是 多少？
 他们 在 家 看 电视。 | They are watching television at home. | 他们 在 家 里 看 电视。
 喂， 你 在 家 吗？ | Hello, are you at home?`),

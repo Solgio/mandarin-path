@@ -19,6 +19,8 @@ describe('course content', () => {
   })
 
   it('covers the whole HSK 1 list within level 1', () => {
+    // The official list has 300 words. A shorter copy once hid six missing ones.
+    expect(Object.keys(levels[0].list)).toHaveLength(300)
     const taught = new Set(chapters.filter((c) => c.level === 1).flatMap((c) => c.words.map((w) => w.h)))
     expect(Object.keys(levels[0].list).filter((h) => !taught.has(h))).toEqual([])
   })

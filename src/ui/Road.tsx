@@ -54,8 +54,8 @@ function LevelStop({ level, startOpen }: { level: Level; startOpen: boolean }) {
           </ol>
           <p className="muted small level-note">
             {taught === Object.keys(level.list).length
-              ? `All ${taught} entries on the HSK ${level.number} word list are in these chapters.`
-              : `${taught} of the ${Object.keys(level.list).length} entries on the HSK ${level.number} word list are in the course so far.`}
+              ? `All ${taught} words on the HSK ${level.number} list are in these chapters.`
+              : `${taught} of the ${Object.keys(level.list).length} words on the HSK ${level.number} list are in the course so far.`}
           </p>
         </>
       )}

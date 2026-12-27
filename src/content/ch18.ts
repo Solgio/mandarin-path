@@ -38,6 +38,7 @@ export const ch18: Chapter = {
 元 | yuán | yuan (written)
 对 | duì | right, correct
 可以 | kěyǐ | may, can
+一下 | yīxià | a moment, briefly (after a verb)
 能 | néng | to be able to
 第 | dì | (makes “first, second …”)
 这里 | zhèlǐ | here
@@ -92,8 +93,24 @@ export const ch18: Chapter = {
         { id: 'di-1', kind: 'judge', q: 'Which sentence is correct?', en: 'the second question', options: ['第二个问题', '第两个问题', '二第个问题'], why: '第 comes first and is followed by 二, not 两.' },
       ],
     },
+    {
+      title: 'Softening a request: 一下',
+      pattern: 'verb + 一下',
+      body: [
+        '**一下** after a verb means “for a moment” or “just quickly”. It makes a request sound lighter and more polite: 我看**一下**, “I’ll have a quick look”.',
+        'An object comes after it: 我可以看一下**那件衣服**吗？',
+      ],
+      examples: sentences(`
+请 来 一下。 | Please come here a moment.
+我 问 一下 老师。 | I will just ask the teacher.`),
+      checks: [
+        { id: 'yixia-1', kind: 'judge', q: 'Which sentence is correct?', en: 'May I have a quick look?', options: ['我可以看一下吗？', '我可以一下看吗？', '一下我可以看吗？'], why: '一下 comes right after the verb.' },
+        { id: 'yixia-2', kind: 'gap', q: '请你读 ___ 这个字。', en: 'Please read this character for a moment.', options: ['一下', '一半', '第一'], why: '一下 softens the request.' },
+      ],
+    },
   ],
   sentences: sentences(`
+我 可以 看 一下 吗？ | May I have a quick look?
 我 想 买 一 件 新 衣服。 | I would like to buy a new piece of clothing.
 这 件 衣服 多少 钱？ | How much is this piece of clothing?
 这 件 两 百 块。 | This one is two hundred yuan. | 这 件 二 百 块。 | 这 件 两 百 块 钱。
