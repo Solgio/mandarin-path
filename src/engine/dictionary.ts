@@ -36,42 +36,51 @@ const course: Entry[] = chapters.flatMap((chapter) => chapter.words.map((word) =
 export const learnedWords = (p: Progress) =>
   course.filter(({ word, chapter }) => passed(p, chapter.id) || wordKnowledge(p, word) !== 'new')
 
-/** Whether typed pinyin starts `sound`. A letter typed without its tone mark stands for every tone, and u also for ü. */
-const startsSound = (sound: string, typed: string) =>
-  [...typed].every((c, i) => {
-    const s = sound[i]
-    return s !== undefined && (c === s || c === stripTones(s) || (c === 'u' && stripTones(s) === 'ü'))
-  })
-
 /** "to drink" → "drink", "(cooked) rice" → "cooked rice", "you're" → "youre". */
 const plain = (english: string) =>
   english.toLowerCase().replace(/['’]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().replace(/^(to|an?|the) (?=.)/, '')
 
-/** 0 for the word itself, higher for looser matches, undefined for none. */
-function rank({ h, p, en }: Word, query: string): number | undefined {
+/** What a search compares, prepared once per word. */
+const keys = new Map(course.map(({ word: { h, p, en } }) => {
+  const parts = syllables(p).map((s) => normalizePinyin(s.text))
+  return [h, {
+    // The sound from each syllable on, with and without tones.
+    sounds: parts.map((_, i) => parts.slice(i).join('')).map((tones) => ({ tones, bare: stripTones(tones) })),
+    english: ` ${plain(en)}`,
+    meanings: en.split(/[,;()/]/).map(plain),
+  }]
+}))
+
+/** Whether typed pinyin starts a sound. A letter typed without its tone mark stands for every tone, and u also for ü. */
+const startsSound = ({ tones, bare }: { tones: string; bare: string }, typed: string) =>
+  typed.length <= tones.length && [...typed].every((c, i) => c === tones[i] || c === bare[i] || (c === 'u' && bare[i] === 'ü'))
+
+/** Returns a function that gives 0 for the word itself, more for looser matches, undefined for none. */
+function ranker(query: string): (h: string) => number | undefined {
   if (/\p{Script=Han}/u.test(query)) {
     const typed = query.replace(/[^\p{L}]/gu, '')
     // A pasted sentence finds the words in it.
-    return h === typed ? 0 : h.startsWith(typed) ? 1 : h.includes(typed) ? 2 : typed.includes(h) ? 3 : undefined
+    return (h) => (h === typed ? 0 : h.startsWith(typed) ? 1 : h.includes(typed) ? 2 : typed.includes(h) ? 3 : undefined)
   }
-  const ranks: number[] = []
   const typed = normalizePinyin(query)
-  if (typed) {
-    const parts = syllables(p).map((s) => normalizePinyin(s.text))
-    const at = parts.findIndex((_, i) => startsSound(parts.slice(i).join(''), typed))
-    if (at >= 0) ranks.push(at > 0 ? 2 : parts.join('').length === typed.length ? 0 : 1)
+  const wanted = plain(query)
+  return (h) => {
+    const { sounds, english, meanings } = keys.get(h)!
+    const at = typed ? sounds.findIndex((s) => startsSound(s, typed)) : -1
+    const bySound = at < 0 ? Infinity : at > 0 ? 2 : sounds[0].tones.length === typed.length ? 0 : 1
+    const byMeaning = !wanted || !english.includes(` ${wanted}`) ? Infinity : meanings.includes(wanted) ? 0 : 1
+    const best = Math.min(bySound, byMeaning)
+    return best === Infinity ? undefined : best
   }
-  const english = plain(query)
-  if (english && ` ${plain(en)}`.includes(` ${english}`)) ranks.push(en.split(/[,;()/]/).some((m) => plain(m) === english) ? 0 : 1)
-  return ranks.length ? Math.min(...ranks) : undefined
 }
 
 /** Finds words by characters, pinyin with or without tones, or English. The best matches come first. */
 export function searchWords(entries: Entry[], query: string): Entry[] {
   const q = query.trim().replace(/\s+/g, ' ')
   if (!q) return entries
+  const rank = ranker(q)
   return entries
-    .map((entry) => ({ entry, r: rank(entry.word, q) }))
+    .map((entry) => ({ entry, r: rank(entry.word.h) }))
     .filter((x): x is { entry: Entry; r: number } => x.r !== undefined)
     .sort((a, b) => a.r - b.r)
     .map((x) => x.entry)
@@ -80,15 +89,26 @@ export function searchWords(entries: Entry[], query: string): Entry[] {
 /** Best match in the whole course, for a search that finds nothing among the learned words. */
 export const findInCourse = (query: string): Entry | undefined => (query.trim() ? searchWords(course, query)[0] : undefined)
 
+/** Where each word is used in the course. */
+const uses = new Map<string, { chapter: Chapter; s: Sentence; length: number }[]>()
+for (const chapter of chapters) {
+  for (const s of [...chapter.sentences, ...chapter.grammar.flatMap((g) => g.examples), ...chapter.dialogue.lines]) {
+    const words = tokens(s.t)
+    for (const h of new Set(words)) uses.set(h, [...(uses.get(h) ?? []), { chapter, s, length: words.length }])
+  }
+}
+
 /** Sentences with the word, from chapters that are open: those of its own chapter first. */
 export function wordExamples(p: Progress, { word, chapter }: Entry, max = 3): Sentence[] {
-  const open = chapters.filter((c, i) => c !== chapter && unlocked(p, i))
+  const all = uses.get(word.h) ?? []
+  const own = all.filter((u) => u.chapter === chapter)
+  const open = all.filter((u) => u.chapter !== chapter && unlocked(p, chapters.indexOf(u.chapter)))
   const seen = new Set<string>()
-  return [chapter, ...open]
-    .flatMap((c): Sentence[] => [...c.sentences, ...c.grammar.flatMap((g) => g.examples), ...c.dialogue.lines])
-    .filter((s) => tokens(s.t).includes(word.h) && !seen.has(s.t) && !!seen.add(s.t))
+  return [...own, ...open]
+    .filter(({ s }) => !seen.has(s.t) && !!seen.add(s.t))
     // A sentence of one word shows nothing about its use.
-    .sort((a, b) => Number(tokens(a.t).length < 2) - Number(tokens(b.t).length < 2))
+    .sort((a, b) => Number(a.length < 2) - Number(b.length < 2))
+    .map(({ s }) => s)
     .concat(extraExamples.filter(([h]) => h === word.h).map(([, t, en]) => ({ t, en })))
     .slice(0, max)
 }
