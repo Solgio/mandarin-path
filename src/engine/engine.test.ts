@@ -1,0 +1,211 @@
+import { describe, expect, it } from 'vitest'
+import { allWords, chapters, wordByHanzi } from '../content'
+import { distractors, grade, makeExercise, type Context } from './exercises'
+import { applyCandidate, candidates, pending } from './ime'
+import { DAY, emptyProgress, parseProgress, record, recordStep, streak, type Outcome, type Step } from './memory'
+import { comparePinyin, normalizePinyin } from './pinyin'
+import { buildRepair, buildReview, buildStep, dueKeys, openMistakes, requeue, unlocked } from './session'
+
+const NOW = new Date(2026, 0, 15, 12).getTime()
+function rng(seed = 1) {
+  return () => (seed = (seed * 16807) % 2147483647) / 2147483647
+}
+const context = (progress = emptyProgress(), audio = true, seed = 1): Context => ({ progress, audio, random: rng(seed) })
+const outcome = (key: string, ok: boolean, extra: Partial<Outcome> = {}): Outcome =>
+  ({ key, ok, tag: 'meaning', given: '', expected: '', ...extra })
+
+describe('pinyin', () => {
+  it.each([
+    ['ni3hao3', 'nǐhǎo'], ['Nǐ hǎo', 'nǐhǎo'], ['nv3', 'nǚ'], ['xie4xie', 'xièxie'], ['xie4xie5', 'xièxie'],
+    ['shui3', 'shuǐ'], ['duo1shao', 'duōshao'], ['liu4', 'liù'], ['gou3', 'gǒu'], ['peng2you', 'péngyou'],
+    ['jian4', 'jiàn'], ['xue2sheng', 'xuésheng'],
+  ])('%s → %s', (typed, want) => expect(normalizePinyin(typed)).toBe(want))
+
+  it('accepts every word of the course typed with tone numbers', () => {
+    const digits: Record<string, string> = { '\u0304': '1', '\u0301': '2', '\u030c': '3', '\u0300': '4' }
+    for (const w of allWords) {
+      // Move each mark to the end of its vowel group plus a clear final, as a learner types it.
+      const typed = w.p.normalize('NFD')
+        .replace(/([\u0304\u0301\u030c\u0300])([aeiou\u0308]*(?:ng(?![aeiou])|n(?![aeiougü])|r(?![aeiou]))?)/g, (_, m, rest) => rest + digits[m])
+        .normalize('NFC')
+      expect(comparePinyin(typed, w.p, w.h), `${w.h} ${typed}`).toBe('exact')
+    }
+  })
+
+  it('tells wrong tones from wrong sounds, and accepts tone changes of 不', () => {
+    expect(comparePinyin('mai4', 'mǎi', '买')).toBe('tones')
+    expect(comparePinyin('mai', 'mǎi', '买')).toBe('tones')
+    expect(comparePinyin('mei3', 'mǎi', '买')).toBe('wrong')
+    expect(comparePinyin('bu2ke4qi', 'bùkèqi', '不客气')).toBe('exact')
+  })
+})
+
+describe('memory', () => {
+  it('spreads reviews out while answers are right', () => {
+    let p = emptyProgress()
+    let now = NOW
+    const gaps: number[] = []
+    for (let i = 0; i < 4; i++) {
+      p = record(p, outcome('w|忙|read', true), now)
+      gaps.push(p.items['w|忙|read'].ivl)
+      now = p.items['w|忙|read'].due
+    }
+    expect(gaps.slice(0, 2)).toEqual([1, 3])
+    expect(gaps[2]).toBeGreaterThan(3)
+    expect(gaps[3]).toBeGreaterThan(gaps[2])
+  })
+
+  it('keeps a mistake open until it is answered correctly twice', () => {
+    let p = record(emptyProgress(), outcome('w|忙|read', false), NOW)
+    expect(openMistakes(p)).toEqual(['w|忙|read'])
+    p = record(p, outcome('w|忙|read', true), NOW + 1)
+    expect(openMistakes(p)).toHaveLength(1)
+    p = record(p, outcome('w|忙|read', true), NOW + DAY)
+    expect(openMistakes(p)).toHaveLength(0)
+    expect(p.mistakes).toHaveLength(1)
+  })
+
+  it('does not stretch the interval for early practice', () => {
+    let p = record(emptyProgress(), outcome('w|忙|read', true), NOW)
+    p = record(p, outcome('w|忙|read', true), NOW + 1000)
+    expect(p.items['w|忙|read'].ivl).toBe(1)
+  })
+
+  it('counts the streak and rejects foreign files', () => {
+    let p = emptyProgress()
+    for (const d of [0, 1, 2, 4]) p = record(p, outcome('w|忙|read', true), NOW - d * DAY)
+    expect(streak(p, NOW)).toBe(3)
+    expect(parseProgress(JSON.stringify(p))).toEqual(p)
+    expect(parseProgress('{"a":1}')).toBeNull()
+    expect(parseProgress('nope')).toBeNull()
+  })
+})
+
+describe('exercises', () => {
+  it('offers a word that was confused before as a wrong option', () => {
+    const word = wordByHanzi.get('水')!
+    let p = emptyProgress()
+    p = record(p, outcome('w|水|read', false, { confusedWith: '忙' }), NOW)
+    for (let seed = 1; seed < 20; seed++) {
+      expect(distractors(word, context(p, true, seed), false).map((w) => w.h)).toContain('忙')
+    }
+  })
+
+  it('never offers a homophone when the question is audio only', () => {
+    for (let seed = 1; seed < 40; seed++) {
+      const ex = makeExercise('w|他|listen', context(undefined, true, seed))!
+      expect(ex.kind === 'choice' && ex.options.map((o) => o.word)).not.toContain('她')
+    }
+  })
+
+  it('gets harder once an item is known', () => {
+    const p = emptyProgress()
+    expect(makeExercise('w|忙|recall', context(p))?.kind).toBe('choice')
+    p.items['w|忙|recall'] = { reps: 2, lapses: 0, ivl: 3, ease: 2.3, due: 0, debt: 0 }
+    expect(makeExercise('w|忙|recall', context(p))?.kind).toBe('type')
+  })
+
+  it('diagnoses typed answers', () => {
+    const pinyin = makeExercise('w|忙|pinyin', context())!
+    expect(grade(pinyin, 'mang2').ok).toBe(true)
+    expect(grade(pinyin, 'mang4')).toMatchObject({ ok: false, tag: 'tone' })
+    expect(grade(pinyin, 'meng2')).toMatchObject({ ok: false, tag: 'sound' })
+    const write = makeExercise('s|认识你很高兴。|write', context())!
+    expect(grade(write, '很高兴认识你').ok).toBe(true)
+    expect(grade(write, '你认识很高兴')).toMatchObject({ ok: false, tag: 'order' })
+  })
+
+  it('accepts its own answer for every exercise in the course', () => {
+    for (const strong of [false, true]) {
+      const p = emptyProgress()
+      const keys = [
+        ...chapters.flatMap((c) => c.sentences.flatMap((s) =>
+          ['build', 'listen', 'write', 'speak'].map((k) => `s|${s.t.replaceAll(' ', '')}|${k}`))),
+        ...allWords.flatMap((w) => ['read', 'listen', 'pinyin', 'recall'].map((k) => `w|${w.h}|${k}`)),
+        ...chapters.flatMap((c) => c.grammar.flatMap((g) => g.checks.map((k) => `g|${k.id}`))),
+        ...chapters.flatMap((c) => c.sounds.groups.flat().map((s) => `p|${s.h}`)),
+        ...chapters.flatMap((c) => c.dialogue.questions.map((_, i) => `d|${c.id}|${i}`)),
+      ]
+      for (const key of keys) {
+        if (strong) p.items[key] = { reps: 5, lapses: 0, ivl: 9, ease: 2.3, due: 0, debt: 0 }
+        const ex = makeExercise(key, context(p))
+        expect(ex, key).not.toBeNull()
+        if (ex!.kind === 'choice') {
+          expect(ex!.options.filter((o) => o.right), key).toHaveLength(1)
+          expect(new Set(ex!.options.map((o) => o.label)).size, key).toBe(ex!.options.length)
+          expect(grade(ex!, ex!.options.find((o) => o.right)!.label).ok, key).toBe(true)
+        }
+        if (ex!.kind === 'type') {
+          const answers = ex!.want === 'pinyin' ? [ex!.p] : ex!.want === 'hanzi' ? ex!.answers : [ex!.p, ...ex!.answers]
+          for (const a of answers) expect(grade(ex!, a).ok, `${key} ${a}`).toBe(true)
+        }
+        if (ex!.kind === 'order') {
+          for (const c of ex!.answers[0]) expect(ex!.tiles.join('')).toContain(c)
+          expect(grade(ex!, ex!.answers[0]).ok, key).toBe(true)
+        }
+      }
+    }
+  })
+})
+
+describe('sessions', () => {
+  const steps: Step[] = ['sounds', 'words', 'grammar', 'listening', 'writing', 'checkpoint']
+
+  it('builds every step of every chapter, with and without audio', () => {
+    for (const c of chapters) for (const step of steps) for (const audio of [true, false]) {
+      const session = buildStep(c, step, context(emptyProgress(), audio))
+      expect(session.length, `${c.id} ${step} ${audio}`).toBeGreaterThan(1)
+      if (!audio) expect(session.some((e) => e.kind !== 'intro' && e.audio)).toBe(false)
+    }
+  })
+
+  it('brings old mistakes into the sessions of later chapters, but not into checkpoints', () => {
+    const p = record(emptyProgress(), outcome('w|忙|read', false), NOW)
+    const keys = (step: Step) => buildStep(chapters[2], step, context(p)).map((e) => e.key)
+    expect(keys('grammar')).toContain('w|忙|read')
+    expect(keys('checkpoint')).not.toContain('w|忙|read')
+    expect(buildRepair(context(p)).map((e) => e.key)).toEqual(['w|忙|read'])
+  })
+
+  it('reviews what is due, mistakes first', () => {
+    let p = record(emptyProgress(), outcome('w|好|read', true), NOW)
+    p = record(p, outcome('w|忙|read', false), NOW)
+    expect(dueKeys(context(p), NOW)).toEqual([])
+    expect(dueKeys(context(p), NOW + 2 * DAY)).toEqual(['w|忙|read', 'w|好|read'])
+    expect(buildReview(context(p), NOW + 2 * DAY)).toHaveLength(2)
+  })
+
+  it('repeats a missed exercise later in the session, at most twice', () => {
+    const ctx = context()
+    let queue = buildStep(chapters[0], 'grammar', ctx)
+    const { key } = queue[0]
+    const size = queue.length
+    queue = requeue(queue, 0, key, ctx)
+    expect(queue[4].key).toBe(key)
+    queue = requeue(requeue(queue, 4, key, ctx), 8, key, ctx)
+    expect(queue).toHaveLength(size + 2)
+  })
+
+  it('unlocks the next chapter at 80%', () => {
+    expect(unlocked(recordStep(emptyProgress(), 'c1', 'checkpoint', 0.79), 1)).toBe(false)
+    expect(unlocked(recordStep(emptyProgress(), 'c1', 'checkpoint', 0.8), 1)).toBe(true)
+  })
+})
+
+describe('character input', () => {
+  it('turns pinyin into characters piece by piece', () => {
+    let text = 'wohenmang'
+    for (const want of ['我', '很', '忙']) {
+      const c = candidates(pending(text), chapters[0].words).find((x) => x.h === want)!
+      text = applyCandidate(text, c)
+    }
+    expect(text).toBe('我很忙')
+  })
+
+  it('can produce every word in the course', () => {
+    for (const w of allWords) {
+      const run = w.p.normalize('NFD').replace(/[\u0304\u0301\u030c\u0300]/g, '').normalize('NFC').toLowerCase()
+      expect(candidates(run, allWords).map((c) => c.h), w.h).toContain(w.h)
+    }
+  })
+})
