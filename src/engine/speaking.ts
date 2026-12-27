@@ -31,8 +31,11 @@ export interface Assessment { syllables: SpokenSyllable[]; score: number; heard:
 export const SPEAK_PASS = 0.8
 const POINTS: Record<Verdict, number> = { good: 1, tone: 0.5, bad: 0 }
 
-/** 儿 only colours the syllable before it, and recognition often leaves it out. */
-const chars = (text: string) => [...text.replace(PUNCTUATION, '').replace(/(?<=.)儿/g, '')]
+/**
+ * 儿 usually only colours the syllable before it, and recognition often leaves it out.
+ * In 女儿 and 儿子 it is a syllable of its own.
+ */
+const chars = (text: string) => [...text.replace(PUNCTUATION, '').replace(/(?<=.)(?<!女)儿(?!子)/g, '')]
 
 function compare(h: string, p: string, got: string): Verdict {
   if (h === got || (h === '两' && got === '二')) return 'good'

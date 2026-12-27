@@ -28,7 +28,7 @@ const make = (keys: string[], ctx: Context) =>
   keys.map((k) => makeExercise(k, ctx)).filter((e): e is Exercise => e !== null)
 
 export const unlocked = (p: Progress, chapter: number) =>
-  chapter === 0 || passed(p, chapters[chapter - 1].id)
+  chapter === 0 || passed(p, chapters[chapter - 1].id) || p.steps[chapters[chapter].id] !== undefined
 
 /** The level being studied: that of the first chapter not passed yet, or the last one. */
 export const currentLevel = (p: Progress) =>
@@ -73,6 +73,8 @@ function nextWords(chapter: Chapter, p: Progress) {
   const seen = (h: string) => p.items[`w|${h}|read`]
   return [...chapter.words]
     .sort((a, b) => Number(!!seen(a.h)) - Number(!!seen(b.h)) || (seen(a.h)?.reps ?? 0) - (seen(b.h)?.reps ?? 0))
+    // Two words with the same meaning cannot be told apart in a matching exercise.
+    .filter((w, i, all) => all.findIndex((o) => o.en === w.en) === i)
     .slice(0, NEW_WORDS)
 }
 

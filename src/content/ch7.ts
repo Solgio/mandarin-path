@@ -22,16 +22,6 @@ export const ch7: Chapter = {
 课 kè, 阔 kuò`),
   },
   words: words(`
-我们 | wǒmen | we, us
-早上 | zǎoshang | early morning
-上午 | shàngwǔ | morning (until noon)
-下午 | xiàwǔ | afternoon
-晚上 | wǎnshang | evening, night
-饭 | fàn | meal, cooked rice
-做 | zuò | to do, to make
-玩 | wán | to play, to have fun
-给 | gěi | to give; to, for (someone)
-打电话 | dǎdiànhuà | to make a phone call
 *没 | méi | did not, have not
 已经 | yǐjīng | already
 完 | wán | to finish (after a verb)
@@ -40,10 +30,16 @@ export const ch7: Chapter = {
 回来 | huílai | to come back
 咖啡 | kāfēi | coffee
 商场 | shāngchǎng | shopping centre
-衣服 | yīfu | clothes
-件 | jiàn | (measure word for clothes)
 忘 | wàng | to forget
-到 | dào | to arrive; to`),
+进 | jìn | to enter
+出门 | chūmén | to leave the house
+回去 | huíqu | to go back
+饭馆 | fànguǎn | small restaurant
+奶茶 | nǎichá | milk tea
+洗 | xǐ | to wash
+拿 | ná | to take, to hold
+书包 | shūbāo | school bag
+事情 | shìqing | matter, affair`),
   grammar: [
     {
       title: 'Completed actions with 了',
@@ -79,18 +75,18 @@ export const ch7: Chapter = {
       ],
     },
     {
-      title: 'Doing something for someone: 给',
-      pattern: 'subject + 给 + person + verb',
+      title: 'Finished: verb + 完',
+      pattern: 'verb + 完 (+ object) + 了',
       body: [
-        '**给** alone means “to give”: 她给我一杯咖啡.',
-        'Before another verb it means “to” or “for” someone, and it comes **before** that verb: 我给妈妈打电话, “I call my mum”.',
+        '**完** after a verb says that the action is finished: 看**完**, 吃**完**, 做**完**.',
+        'Compare 我看书了, “I read”, with 我看完书了, “I have finished the book”. The negative takes 没: 我没做完.',
       ],
       examples: sentences(`
-我 给 你 做 饭。 | I am cooking for you.
-他 给 我 一 个 苹果。 | He gives me an apple.`),
+我 吃 完 了。 | I have finished eating.
+他 没 做 完。 | He has not finished doing it.`),
       checks: [
-        { id: 'gei-1', kind: 'judge', q: 'Which sentence is correct?', en: 'I am calling my friend.', options: ['我给朋友打电话。', '我打电话给朋友吗。', '我朋友给打电话。'], why: '给 and the person come before the verb.' },
-        { id: 'gei-2', kind: 'gap', q: '妈妈 ___ 我做饭。', en: 'Mum cooks for me.', options: ['给', '和', '到'], why: '给 introduces the person who benefits.' },
+        { id: 'wan-1', kind: 'gap', q: '我洗 ___ 衣服了。', en: 'I have finished washing the clothes.', options: ['完', '拿', '进'], why: '完 after the verb marks the action as finished.' },
+        { id: 'wan-2', kind: 'judge', q: 'Which sentence is correct?', en: 'I have not finished reading.', options: ['我没看完。', '我不看完了。', '我看没完书了。'], why: '没 goes before the verb, and 完 stays after it.' },
       ],
     },
   ],
@@ -100,14 +96,16 @@ export const ch7: Chapter = {
 你 吃 饭 了 吗？ | Have you eaten?
 我 昨天 没 去 上班。 | I did not go to work yesterday. | 昨天 我 没 去 上班。
 他 已经 回来 了。 | He has already come back.
-我 晚上 给 妈妈 打电话。 | I call my mother in the evening. | 晚上 我 给 妈妈 打电话。
 她 给 我 一 杯 咖啡。 | She gives me a cup of coffee.
 我们 一起 做 饭。 | We cook together.
 你 昨天 晚上 出去 了 吗？ | Did you go out last night? | 昨天 晚上 你 出去 了 吗？
 我 忘 了。 | I forgot.
 老师 没 来。 | The teacher did not come.
 我 看 完 书 了。 | I have finished reading the book.
-他 下午 三 点 到。 | He arrives at three in the afternoon. | 下午 三 点 他 到。`),
+他 下午 三 点 到。 | He arrives at three in the afternoon. | 下午 三 点 他 到。
+我 出门 的 时候 忘 拿 手机 了。 | I forgot to take my phone when I left the house. | 出门 的 时候 我 忘 拿 手机 了。
+我们 在 饭馆 喝 奶茶。 | We drink milk tea at the restaurant.
+你 什么 时候 回去？ | When are you going back?`),
   dialogue: {
     title: 'Last night',
     lines: [

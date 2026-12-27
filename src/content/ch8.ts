@@ -4,9 +4,9 @@ import type { Chapter } from './types'
 export const ch8: Chapter = {
   id: 'c8',
   level: 2,
-  title: 'Weather and health',
+  title: 'How do you feel?',
   zh: '你怎么了',
-  goal: 'Describe the weather and explain how you feel, and why.',
+  goal: 'Explain what hurts, ask for help and give reasons.',
   sounds: {
     title: 'ie and üe',
     body: [
@@ -22,12 +22,8 @@ export const ch8: Chapter = {
 叶 yè, 月 yuè`),
   },
   words: words(`
-天气 | tiānqì | weather
-冷 | lěng | cold
-热 | rè | hot
 晴 | qíng | sunny, clear
 阴 | yīn | overcast
-下雨 | xiàyǔ | to rain
 外面 | wàimiàn | outside
 身体 | shēntǐ | body, health
 舒服 | shūfu | comfortable, well
@@ -35,46 +31,16 @@ export const ch8: Chapter = {
 疼 | téng | to hurt
 头 | tóu | head
 眼睛 | yǎnjing | eye
-生病 | shēngbìng | to fall ill
 药 | yào | medicine
-休息 | xiūxi | to rest
-觉得 | juéde | to feel, to think that
-真 | zhēn | really
-有点儿 | yǒudiǎnr | a bit (too)
-怎么样 | zěnmeyàng | how is it?
 因为 | yīnwèi | because
-所以 | suǒyǐ | so, therefore`),
+所以 | suǒyǐ | so, therefore
+手 | shǒu | hand
+药店 | yàodiàn | pharmacy
+洗手间 | xǐshǒujiān | toilet, bathroom
+可能 | kěnéng | maybe, possibly
+帮 | bāng | to help
+帮忙 | bāngmáng | to help`),
   grammar: [
-    {
-      title: 'Opinions and feelings with 觉得',
-      pattern: 'subject + 觉得 + statement',
-      body: [
-        '**觉得** covers both “to feel” and “to think that”. A whole statement follows, with no word for “that”: 我觉得他很忙.',
-        'To say you do not think so, negate 觉得: 我**不**觉得冷.',
-      ],
-      examples: sentences(`
-我 觉得 这 个 菜 很 好吃。 | I think this dish is tasty.
-我 不 觉得 累。 | I do not feel tired.`),
-      checks: [
-        { id: 'juede-1', kind: 'judge', q: 'Which sentence is correct?', en: 'I think today is really hot.', options: ['我觉得今天真热。', '今天我热真觉得。', '我今天真热觉得。'], why: '觉得 comes first and the whole statement follows it.' },
-        { id: 'juede-2', kind: 'gap', q: '你 ___ 这个电影怎么样？', en: 'What do you think of this film?', options: ['觉得', '所以', '因为'], why: '觉得 asks for an opinion.' },
-      ],
-    },
-    {
-      title: 'A bit too much: 有点儿',
-      pattern: 'subject + 有点儿 + adjective',
-      body: [
-        '**有点儿** before an adjective means “a bit”, for things you are not happy about: 有点儿冷, 有点儿贵.',
-        'Do not use it for praise. For something good, use 很 or 真.',
-      ],
-      examples: sentences(`
-今天 有点儿 冷。 | It is a bit cold today.
-我 有点儿 累。 | I am a bit tired.`),
-      checks: [
-        { id: 'youdian-1', kind: 'gap', q: '这件衣服 ___ 贵。', en: 'These clothes are a bit expensive.', options: ['有点儿', '怎么样', '所以'], why: '有点儿 goes before an adjective to express a mild complaint.' },
-        { id: 'youdian-2', kind: 'judge', q: 'Which sentence sounds natural?', en: 'The weather is really good.', options: ['天气真好。', '天气有点儿好。', '天气好有点儿。'], why: '有点儿 is for negative things, so praise needs 真 or 很.' },
-      ],
-    },
     {
       title: 'Topic first: 我头疼',
       pattern: 'person + part + description',
@@ -102,6 +68,20 @@ export const ch8: Chapter = {
         { id: 'yinwei-2', kind: 'judge', q: 'Which sentence is correct?', en: 'Because it rained, I did not go out.', options: ['因为下雨，所以我没出去。', '所以下雨，因为我没出去。', '我没出去所以，因为下雨。'], why: '因为 goes with the reason and 所以 with the result.' },
       ],
     },
+    {
+      title: 'Helping someone do something',
+      pattern: '帮 + person + verb',
+      body: [
+        '**帮** is followed by the person and then by what you do for them: 帮我买药, “help me buy medicine” or “buy medicine for me”.',
+        '**帮忙** already contains its object and takes no person after it: 你可以帮忙吗？',
+      ],
+      examples: sentences(`
+我 帮 你 做饭。 | I will help you cook.
+你 能 帮忙 吗？ | Can you help?`),
+      checks: [
+        { id: 'bang-1', kind: 'judge', q: 'Which sentence is correct?', en: 'Can you help me look for my phone?', options: ['你可以帮我找手机吗？', '你可以帮忙我找手机吗？', '你可以我帮找手机吗？'], why: '帮 takes the person directly. 帮忙 cannot be followed by a person.' },
+      ],
+    },
   ],
   sentences: sentences(`
 今天 天气 怎么样？ | How is the weather today?
@@ -116,7 +96,10 @@ export const ch8: Chapter = {
 我 想 在 家 休息。 | I would like to rest at home.
 你 吃 药 了 吗？ | Have you taken your medicine?
 明天 不 下雨。 | It is not going to rain tomorrow.
-你 觉得 这 个 电影 怎么样？ | What do you think of this film?`),
+你 觉得 这 个 电影 怎么样？ | What do you think of this film?
+你 可以 帮 我 买 药 吗？ | Can you help me buy medicine?
+请问， 洗手间 在 哪儿？ | Excuse me, where is the toilet?
+明天 可能 下雨。 | It may rain tomorrow. | 明天 可能 会 下雨。`),
   dialogue: {
     title: 'Not feeling well',
     lines: [

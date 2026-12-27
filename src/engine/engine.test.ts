@@ -36,7 +36,7 @@ describe('pinyin', () => {
     for (const w of allWords) {
       const parts = syllables(w.p)
       expect(parts.map((s) => s.text).join('')).toBe(w.p)
-      expect(parts.length, w.p).toBe(w.h.replace(/(?<=.)儿/, '').length)
+      expect(parts.length, w.p).toBe(w.h.replace(/(?<=.)(?<!女)儿/, '').length)
     }
     expect(syllables('wǒ bù máng').map((s) => s.tone)).toEqual([3, 4, 2])
     expect(syllables('xièxie').map((s) => s.tone)).toEqual([4, 5])
@@ -108,6 +108,15 @@ describe('exercises', () => {
     }
   })
 
+  it('accepts another word with the same meaning', () => {
+    const p = emptyProgress()
+    p.items['w|这里|recall'] = { reps: 2, lapses: 0, ivl: 3, ease: 2.3, due: 0, debt: 0 }
+    expect(grade(makeExercise('w|这里|recall', context(p))!, '这儿').ok).toBe(true)
+    const where = makeExercise('s|你家在哪里？|write', context())!
+    expect(grade(where, '你家在哪儿').ok).toBe(true)
+    expect(grade(where, '你家在这儿').ok).toBe(false)
+  })
+
   it('accepts a word that sounds the same in a dictation', () => {
     const p = emptyProgress()
     p.items['w|玩|listen'] = { reps: 2, lapses: 0, ivl: 3, ease: 2.3, due: 0, debt: 0 }
@@ -147,7 +156,7 @@ describe('exercises', () => {
       for (const key of keys) {
         if (strong) p.items[key] = { reps: 5, lapses: 0, ivl: 9, ease: 2.3, due: 0, debt: 0 }
         const ex = makeExercise(key, context(p))
-        if (!ex && /^w\|[吗的呢了得过]\|listen$/.test(key)) continue
+        if (!ex && /^w\|[吗的呢了得过吧们]\|listen$/.test(key)) continue
         expect(ex, key).not.toBeNull()
         if (ex!.kind === 'choice') {
           expect(ex!.options.filter((o) => o.right), key).toHaveLength(1)
@@ -222,6 +231,20 @@ describe('sessions', () => {
     for (const c of chapters) {
       const kinds = buildStep(c, 'speaking', context()).map((e) => e.key.split('|')[0] + e.key.split('|')[2])
       expect(new Set(kinds), c.id).toEqual(new Set(['wtone', 'wspeak', 'sspeak']))
+    }
+  })
+
+  it('keeps a chapter open once it was started, even if new chapters are added before it', () => {
+    const at = chapters.findIndex((c) => c.id === 'c7')
+    expect(unlocked(emptyProgress(), at)).toBe(false)
+    expect(unlocked(recordStep(emptyProgress(), 'c7', 'words', 1), at)).toBe(true)
+  })
+
+  it('never puts two words with the same meaning in one matching exercise', () => {
+    for (const c of chapters) for (let seed = 1; seed < 10; seed++) {
+      const match = buildStep(c, 'words', context(undefined, true, seed)).find((e) => e.kind === 'match')!
+      const meanings = match.kind === 'match' ? match.pairs.map((w) => w.en) : []
+      expect(new Set(meanings).size).toBe(meanings.length)
     }
   })
 

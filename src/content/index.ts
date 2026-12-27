@@ -10,14 +10,28 @@ import { ch9 } from './ch9'
 import { ch10 } from './ch10'
 import { ch11 } from './ch11'
 import { ch12 } from './ch12'
+import { ch13 } from './ch13'
+import { ch14 } from './ch14'
+import { ch15 } from './ch15'
+import { ch16 } from './ch16'
+import { ch17 } from './ch17'
+import { ch18 } from './ch18'
+import { ch19 } from './ch19'
+import { ch20 } from './ch20'
 import hsk1 from './hsk1-list.json'
 import hsk2 from './hsk2-list.json'
 import type { Chapter, Sentence, Word } from './types'
 
 export type * from './types'
 
-/** To add a chapter, write its file and append it here. Nothing else needs to change. */
-export const chapters: Chapter[] = [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12]
+/**
+ * The course, in the order it is studied. To add a chapter, write its file and put it here.
+ * File numbers are permanent ids, because saved progress refers to them; they are not the order.
+ */
+export const chapters: Chapter[] = [
+  ch1, ch2, ch3, ch4, ch5, ch6, ch13, ch14, ch15, ch16, ch17, ch18, ch19, ch20,
+  ch7, ch8, ch9, ch10, ch11, ch12,
+]
 
 export const allWords: Word[] = chapters.flatMap((c) => c.words)
 export const wordByHanzi = new Map(allWords.map((w) => [w.h, w]))

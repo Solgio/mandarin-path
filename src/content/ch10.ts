@@ -32,17 +32,14 @@ export const ch10: Chapter = {
 裤子 | kùzi | trousers
 条 | tiáo | (measure word for long things)
 长 | cháng | long
-小 | xiǎo | small, young
 高 | gāo | tall, high
-新 | xīn | new
-漂亮 | piàoliang | beautiful, pretty
-好看 | hǎokàn | good-looking
-便宜 | piányi | cheap
 不错 | bùcuò | not bad, pretty good
-非常 | fēicháng | extremely
 这么 | zhème | so, this much
-一点儿 | yīdiǎnr | a little
-可以 | kěyǐ | may, can`),
+绿色 | lǜsè | green
+手表 | shǒubiǎo | wristwatch
+包 | bāo | bag
+这样 | zhèyàng | like this, this way
+那么 | nàme | so, that much`),
   grammar: [
     {
       title: 'Comparing with 比',
@@ -115,7 +112,9 @@ export const ch10: Chapter = {
 我 可以 看 那 条 裤子 吗？ | May I look at those trousers?
 这 条 裤子 太 长 了。 | These trousers are too long.
 有 便宜 一点儿 的 吗？ | Is there a slightly cheaper one?
-你 的 新 衣服 真 好看！ | Your new clothes look really good!`),
+你 的 新 衣服 真 好看！ | Your new clothes look really good!
+我 不 喜欢 这样 的 包。 | I do not like bags like this.
+那 个 手表 那么 贵！ | That watch is so expensive!`),
   dialogue: {
     title: 'Buying trousers',
     lines: [

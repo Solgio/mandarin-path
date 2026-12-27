@@ -21,7 +21,6 @@ export const ch9: Chapter = {
 荣 róng, 龙 lóng`),
   },
   words: words(`
-请问 | qǐngwèn | excuse me, may I ask
 走 | zǒu | to walk, to go
 路 | lù | road, way
 车站 | chēzhàn | station, stop
@@ -38,10 +37,10 @@ export const ch9: Chapter = {
 前面 | qiánmiàn | in front, ahead
 后面 | hòumian | behind
 旁边 | pángbiān | next to, beside
-分钟 | fēnzhōng | minute (duration)
-小时 | xiǎoshí | hour
 快 | kuài | fast
-慢 | màn | slow`),
+慢 | màn | slow
+打车 | dǎchē | to take a taxi
+路上 | lùshang | on the way`),
   grammar: [
     {
       title: 'Where things are',
@@ -114,6 +113,8 @@ export const ch9: Chapter = {
 我 坐 地铁 上班。 | I go to work by metro. | 我 坐 地铁 去 上班。
 公交车 太 慢 了！ | The bus is too slow!
 我们 走 路 去 学校。 | We walk to school.
+我们 打车 去 吧。 | Let us take a taxi.
+我 在 路上。 | I am on my way.
 从 这儿 到 机场 要 一 个 小时。 | It takes an hour from here to the airport.`),
   dialogue: {
     title: 'Asking the way',

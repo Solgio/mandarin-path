@@ -31,18 +31,15 @@ export const ch11: Chapter = {
 打 | dǎ | to hit, to play (ball games)
 篮球 | lánqiú | basketball
 跳舞 | tiàowǔ | to dance
-唱 | chàng | to sing
-歌 | gē | song
-听 | tīng | to listen
 得 | de | (links a verb to how it is done)
-正在 | zhèngzài | in the middle of (doing)
-时间 | shíjiān | time
 每 | měi | every
-天 | tiān | day
 经常 | jīngcháng | often
 有时 | yǒushí | sometimes
 旅游 | lǚyóu | to travel
-有意思 | yǒuyìsi | interesting, fun`),
+有意思 | yǒuyìsi | interesting, fun
+球 | qiú | ball
+画 | huà | to draw, to paint
+上网 | shàngwǎng | to go online`),
   grammar: [
     {
       title: 'How well you do it: 得',
@@ -60,20 +57,6 @@ export const ch11: Chapter = {
         { id: 'de2-1', kind: 'gap', q: '弟弟跑 ___ 很快。', en: 'My younger brother runs fast.', options: ['得', '的', '了'], why: 'After a verb, 得 introduces how the action is done.' },
         { id: 'de2-2', kind: 'judge', q: 'Which sentence is correct?', en: 'She sings well.', options: ['她唱歌唱得很好。', '她唱歌得很好。', '她很好唱得歌。'], why: 'With an object, the verb is repeated before 得.' },
         { id: 'de2-3', kind: 'judge', q: 'Which sentence is correct?', en: 'I do not run fast.', options: ['我跑得不快。', '我不跑得快。', '我跑不得快。'], why: '不 goes with the description after 得.' },
-      ],
-    },
-    {
-      title: 'Happening right now: 正在',
-      pattern: 'subject + 正在 + verb (+ 呢)',
-      body: [
-        '**正在** before the verb means the action is going on at this moment: 他正在听歌.',
-        'You will often hear **呢** at the end as well. It adds nothing you need to translate.',
-      ],
-      examples: sentences(`
-我们 正在 吃 饭 呢。 | We are eating.
-老师 正在 打电话。 | The teacher is on the phone.`),
-      checks: [
-        { id: 'zhengzai-1', kind: 'judge', q: 'Which sentence is correct?', en: 'I am listening to a song right now.', options: ['我正在听歌。', '我听正在歌。', '我听歌正在。'], why: '正在 comes directly before the verb.' },
       ],
     },
     {
@@ -106,7 +89,9 @@ export const ch11: Chapter = {
 我 没有 时间 运动。 | I have no time to exercise.
 游泳 很 有意思。 | Swimming is fun.
 我 想 去 中国 旅游。 | I would like to travel to China.
-我 有时 在 家 看 电影。 | I sometimes watch films at home. | 有时 我 在 家 看 电影。`),
+我 有时 在 家 看 电影。 | I sometimes watch films at home. | 有时 我 在 家 看 电影。
+妹妹 画 得 很 好看。 | My younger sister draws beautifully. | 我 妹妹 画 得 很 好看。
+我 晚上 喜欢 上网。 | I like going online in the evening. | 晚上 我 喜欢 上网。`),
   dialogue: {
     title: 'Watching football',
     lines: [

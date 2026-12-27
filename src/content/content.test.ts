@@ -18,6 +18,11 @@ describe('course content', () => {
     }
   })
 
+  it('covers the whole HSK 1 list within level 1', () => {
+    const taught = new Set(chapters.filter((c) => c.level === 1).flatMap((c) => c.words.map((w) => w.h)))
+    expect(Object.keys(levels[0].list).filter((h) => !taught.has(h))).toEqual([])
+  })
+
   it('has unique grammar check ids', () => {
     const ids = chapters.flatMap((c) => c.grammar.flatMap((g) => g.checks.map((k) => k.id)))
     expect(new Set(ids).size).toBe(ids.length)

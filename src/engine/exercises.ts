@@ -54,6 +54,10 @@ export interface Context {
 
 const bare = (s: string) => s.replace(PUNCTUATION, '')
 
+/** Exact synonyms made equal, for translations: 这里 and 这儿, 中文 and 汉语, 星期日 and 星期天. */
+const sameMeaning = (s: string) =>
+  bare(s).replace(/([这那哪])里/g, '$1儿').replaceAll('中文', '汉语').replaceAll('星期日', '星期天')
+
 export const sentenceKey = (s: Sentence, skill: string) => `s|${joined(s)}|${skill}`
 
 const sentenceIndex = new Map(
@@ -87,8 +91,10 @@ export function distractors(word: Word, ctx: Context, byEar: boolean, count = 3)
     .filter((w) => !byEar || normalizePinyin(w.p) !== normalizePinyin(word.p))
     .map((w) => [w, score(w)] as const)
     .sort((a, b) => b[1] - a[1])
-    .slice(0, count)
     .map(([w]) => w)
+    // Two wrong options must not look alike either, as 这里 and 这儿 or 他们 and 她们 would.
+    .filter((w, i, all) => all.findIndex((o) => o.en === w.en) === i && all.findIndex((o) => o.p === w.p) === i)
+    .slice(0, count)
 }
 
 /** Builds the exercise for a key, harder once the item is known. Null if it cannot be shown. */
@@ -184,7 +190,7 @@ function wordExercise(word: Word, skill: string, key: string, strong: boolean, c
       return strong
         ? {
             kind: 'type', key, tag: 'character', want: 'hanzi', instruction: 'Write it in Chinese',
-            text: word.en, reveal, answers: [word.h], p: word.p,
+            text: word.en, reveal, answers: allWords.filter((w) => w.en === word.en).map((w) => w.h), p: word.p,
           }
         : {
             kind: 'choice', key, tag: 'character', instruction: 'Pick the Chinese word',
@@ -281,9 +287,9 @@ export function grade(ex: Exercise, answer: string): Outcome {
   const hasHanzi = /\p{Script=Han}/u.test(answer)
   if (hasHanzi && ex.want !== 'pinyin') {
     // 他, 她 and 它 sound the same, so any of them is right in a dictation.
-    const fold = (s: string) => (ex.want === 'either' ? bare(s).replace(/[她它]/g, '他') : bare(s))
-    const got = fold(answer)
-    if (ex.answers.some((a) => fold(a) === got)) return { ...base, ok: true }
+    const fold = (s: string) => (ex.want === 'either' ? bare(s).replace(/[她它]/g, '他') : sameMeaning(s))
+    const got = bare(answer)
+    if (ex.answers.some((a) => fold(a) === fold(got))) return { ...base, ok: true }
     // The same goes for whole words that sound alike, such as 玩 and 完.
     const typed = wordByHanzi.get(got)
     if (ex.want === 'either' && typed && normalizePinyin(typed.p) === normalizePinyin(ex.p)) return { ...base, ok: true }
