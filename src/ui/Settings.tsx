@@ -1,11 +1,15 @@
 import { useState } from 'react'
 import { emptyProgress, parseProgress, type Settings } from '../engine/memory'
+import { mergeProgress } from '../engine/merge'
 import { getProgress, update, useProgress } from '../lib/store'
 import { speak, useHasVoice } from '../lib/speech'
+import { disconnect, useSync } from '../lib/sync'
+import { SyncCard } from './Sync'
 
 export function SettingsPage() {
   const { settings } = useProgress()
   const hasVoice = useHasVoice()
+  const synced = !!useSync().gist
   const [message, setMessage] = useState('')
   const set = (change: Partial<Settings>) =>
     update((p) => ({ ...p, settings: { ...p.settings, ...change } }))
@@ -23,13 +27,22 @@ export function SettingsPage() {
     if (!file) return
     const data = parseProgress(await file.text())
     if (!data) return setMessage('That file is not a Mandarin Path backup. Nothing was changed.')
+    // Replacing would not last: the next sync brings the newer answers back.
+    if (synced) {
+      update((p) => mergeProgress(p, data))
+      return setMessage('Backup added to your synced progress.')
+    }
     if (!confirm('Replace the progress on this device with the backup?')) return
     update(() => data)
     setMessage('Backup restored.')
   }
 
   function reset() {
-    if (!confirm('Delete all progress on this device? This cannot be undone.')) return
+    const question = synced
+      ? 'Delete all progress on this device and turn off sync here? Your other devices and the file on GitHub keep theirs.'
+      : 'Delete all progress on this device? This cannot be undone.'
+    if (!confirm(question)) return
+    if (synced) disconnect()
     update((p) => ({ ...emptyProgress(), settings: p.settings }))
     setMessage('Progress deleted.')
   }
@@ -67,9 +80,11 @@ export function SettingsPage() {
         <p>Open this page in Chrome, tap the ⋮ menu, then “Add to Home screen” and “Install”. After that it opens like an app and works offline.</p>
       </section>
 
+      <SyncCard />
+
       <section className="card">
         <h2>Your progress</h2>
-        <p>Progress is stored only in this browser. Save a backup to move it to another device.</p>
+        <p>{synced ? 'Progress is stored in this browser and synced through GitHub.' : 'Progress is stored only in this browser.'} A backup is a copy you keep as a file.</p>
         <div className="row">
           <button type="button" className="button quiet" onClick={save}>Save backup</button>
           <label className="button quiet">

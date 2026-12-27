@@ -11,6 +11,8 @@ export interface Item {
   due: number
   /** Correct answers still owed after mistakes. The item stays in the notebook until this is 0. */
   debt: number
+  /** When it was last answered, to tell which device is ahead. */
+  at?: number
 }
 
 export interface Mistake {
@@ -53,8 +55,8 @@ export interface Progress {
 }
 
 export const DAY = 86_400_000
-const RETRY_DELAY = 10 * 60_000
-const MAX_MISTAKES = 500
+export const RETRY_DELAY = 10 * 60_000
+export const MAX_MISTAKES = 500
 export const PASS = 0.8
 
 export const emptyProgress = (): Progress => ({
@@ -96,7 +98,7 @@ function schedule(item: Item | undefined, ok: boolean, now: number): Item {
 export function record(p: Progress, o: Outcome, now: number): Progress {
   const next: Progress = {
     ...p,
-    items: { ...p.items, [o.key]: schedule(p.items[o.key], o.ok, now) },
+    items: { ...p.items, [o.key]: { ...schedule(p.items[o.key], o.ok, now), at: now } },
     days: { ...p.days, [dayKey(now)]: (p.days[dayKey(now)] ?? 0) + 1 },
   }
   if (o.ok) return next

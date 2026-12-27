@@ -30,8 +30,9 @@ addEventListener('storage', (e) => {
   for (const notify of listeners) notify()
 })
 
-export const useProgress = () =>
-  useSyncExternalStore((notify) => {
-    listeners.add(notify)
-    return () => listeners.delete(notify)
-  }, getProgress)
+export function subscribe(notify: () => void) {
+  listeners.add(notify)
+  return () => void listeners.delete(notify)
+}
+
+export const useProgress = () => useSyncExternalStore(subscribe, getProgress)

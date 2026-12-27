@@ -4,6 +4,8 @@ import type { Context } from '../engine/exercises'
 import { dayKey, streak, type Step, type Tag } from '../engine/memory'
 import { buildRepair, buildReview, buildStep, currentLevel, openMistakes, unlocked } from '../engine/session'
 import { getProgress, useProgress } from '../lib/store'
+import { useSync } from '../lib/sync'
+import { needsAttention } from './Sync'
 import { stopSpeaking } from '../lib/speech'
 import { ChapterPage } from './Chapter'
 import { Home } from './Home'
@@ -80,6 +82,7 @@ const STEPS = ['sounds', 'words', 'grammar', 'listening', 'speaking', 'writing',
 export function App() {
   const route = useRoute()
   const progress = useProgress()
+  const { problem } = useSync()
   const [page, id, step] = route
   const open = chapterIndex(id) >= 0 && unlocked(progress, chapterIndex(id))
 
@@ -94,6 +97,7 @@ export function App() {
           <a key={path} href={`#/${path}`} aria-current={page === path || (path === '' && page === 'chapter') ? 'page' : undefined}>
             <Icon name={icon} />{label}
             {path === 'mistakes' && openMistakes(progress).length > 0 && <span className="dot"><span className="visually-hidden">, some open</span></span>}
+            {path === 'settings' && needsAttention(problem) && <span className="dot"><span className="visually-hidden">, sync needs attention</span></span>}
           </a>
         ))}
       </nav>

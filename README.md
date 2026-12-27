@@ -21,7 +21,7 @@ Listening uses the Mandarin voice of the device, so quality varies. The Settings
 
 ## Progress
 
-Progress is saved only in the browser. Use Settings to save a backup or move to another device.
+Progress is saved in the browser. Settings can save a backup, or sync devices through an unlisted gist in your own GitHub account. Sync is off until you add a token with the `gist` scope. The token stays in the browser and is never part of a backup. Devices merge: the newest answer to each exercise, the best score of each step, and all mistakes are kept.
 
 ## Development
 
