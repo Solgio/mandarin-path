@@ -1,0 +1,182 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { grade, makeExercise, type Exercise } from '../engine/exercises'
+import { PASS, record, recordStep, type Outcome, type Step } from '../engine/memory'
+import { requeue } from '../engine/session'
+import { getProgress, update } from '../lib/store'
+import { Answer } from './Answer'
+import { go, Grid, PlayButton, useAudio, Zh } from './parts'
+import { DialoguePlayer } from './DialoguePlayer'
+import { TAGS } from './Mistakes'
+
+interface Props {
+  title: string
+  back: string
+  queue: Exercise[]
+  chapter?: string
+  step?: Step
+}
+
+export function Session({ title, back, queue: initial, chapter, step }: Props) {
+  const audio = useAudio()
+  const [queue, setQueue] = useState(initial)
+  const [at, setAt] = useState(0)
+  const [result, setResult] = useState<Outcome | null>(null)
+  /** Whether each item was right the first time, which is what the score counts. */
+  const [first, setFirst] = useState<Record<string, boolean>>({})
+  const [missed, setMissed] = useState<Outcome[]>([])
+  const nextButton = useRef<HTMLButtonElement>(null)
+  const ex: Exercise | undefined = queue[at]
+
+  const answers = Object.values(first)
+  const score = answers.length ? answers.filter(Boolean).length / answers.length : 1
+
+  useEffect(() => {
+    if (ex?.audio) audio.play(ex.audio)
+    // Play once per exercise, not whenever the audio settings change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ex])
+
+  useEffect(() => {
+    if (result) nextButton.current?.focus()
+  }, [result])
+
+  const finish = useCallback((scores: Record<string, boolean>) => {
+    if (!chapter || !step) return
+    const list = Object.values(scores)
+    const value = list.length ? list.filter(Boolean).length / list.length : 1
+    update((p) => recordStep(p, chapter, step, value))
+  }, [chapter, step])
+
+  function advance(scores = first) {
+    setResult(null)
+    if (at + 1 >= queue.length) finish(scores)
+    setAt(at + 1)
+  }
+
+  /** Saves the outcomes, and brings missed items back later in this session. */
+  function save(outcomes: Outcome[]) {
+    const scores = { ...first }
+    let nextQueue = queue
+    update((p) => outcomes.reduce((acc, o) => record(acc, o, Date.now()), p))
+    for (const o of outcomes) {
+      if (!(o.key in scores)) scores[o.key] = o.ok
+      if (!o.ok && step !== 'checkpoint') {
+        nextQueue = requeue(nextQueue, at, o.key, { progress: getProgress(), audio: audio.on, random: Math.random })
+      }
+    }
+    setFirst(scores)
+    setMissed([...missed, ...outcomes.filter((o) => !o.ok && !missed.some((m) => m.key === o.key))])
+    setQueue(nextQueue)
+    return scores
+  }
+
+  function submit(answer: string) {
+    if (!ex || result) return
+    const outcome = grade(ex, answer)
+    save([outcome])
+    setResult(outcome)
+    if (ex.reveal.hanzi && !ex.dialogue) audio.play(ex.reveal.hanzi)
+  }
+
+  if (!queue.length) {
+    return (
+      <div className="session">
+        <div className="session-body">
+          <h1>Nothing to practise right now</h1>
+          <p>{step ? 'These exercises need audio. You can turn it on in the settings.' : 'Continue with the course, and come back when items are due.'}</p>
+          <button type="button" className="button" onClick={() => go(back)}>Back</button>
+        </div>
+      </div>
+    )
+  }
+
+  if (!ex) {
+    const checkpoint = step === 'checkpoint'
+    const good = score >= PASS
+    return (
+      <div className="session">
+        <div className="session-body summary">
+          <h1>{checkpoint ? (good ? 'Checkpoint passed' : 'Not quite yet') : 'Session complete'}</h1>
+          <p className="score">{Math.round(score * 100)}%</p>
+          <p className="muted">
+            {answers.filter(Boolean).length} of {answers.length} right the first time.
+            {checkpoint && !good && ` You need ${PASS * 100}% to open the next chapter.`}
+          </p>
+          {missed.length > 0 && (
+            <>
+              <h2>These will come back</h2>
+              <ul className="plain mistake-list">
+                {missed.map((m) => {
+                  const e = makeExercise(m.key, { progress: getProgress(), audio: true, random: Math.random })
+                  return e && (
+                    <li key={m.key}>
+                      <div>
+                        {e.reveal.hanzi && <Zh className="example-zh">{e.reveal.hanzi}</Zh>}{' '}
+                        <span className="pinyin">{e.reveal.p}</span>
+                        <div className="muted">{e.reveal.en}</div>
+                      </div>
+                      <span className="tag">{TAGS[m.tag].name}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </>
+          )}
+          <button type="button" className="button" autoFocus onClick={() => go(back)}>Continue</button>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="session">
+      <header className="session-head">
+        <button type="button" className="icon-button" aria-label="Leave session" onClick={() => go(back)}>✕</button>
+        <div className="bar" role="progressbar" aria-label={title} aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={at}>
+          <span style={{ width: `${(at / queue.length) * 100}%` }} />
+        </div>
+      </header>
+
+      <div className="session-body" key={at}>
+        <p className="instruction">{ex.instruction}</p>
+        {ex.kind === 'intro' ? (
+          <div className="intro">
+            <Grid hanzi={ex.word.h} />
+            <p className="intro-pinyin pinyin">{ex.word.p} <PlayButton text={ex.word.h} /></p>
+            <p className="intro-en">{ex.word.en}</p>
+          </div>
+        ) : (
+          <>
+            {ex.dialogue && <DialoguePlayer dialogue={ex.dialogue} reveal={result !== null} />}
+            {ex.audio && (
+              <div className="listen">
+                <button type="button" className="listen-main" onClick={() => audio.play(ex.audio!)}>Play</button>
+                <button type="button" className="button quiet" onClick={() => audio.playSlow(ex.audio!)}>Slowly</button>
+              </div>
+            )}
+            {ex.hanzi && <p className={ex.hanzi.length > 5 ? 'prompt-zh long' : 'prompt-zh'}><Zh>{ex.hanzi}</Zh></p>}
+            {ex.text && <p className="prompt-text">{ex.text}</p>}
+          </>
+        )}
+        <Answer ex={ex} result={result} onSubmit={submit} onDone={(outcomes) => advance(save(outcomes))} onSkip={() => advance()} />
+      </div>
+
+      {result && (
+        <footer className={`feedback ${result.ok ? 'good' : 'bad'}`} role="status">
+          <div>
+            <h2>{result.ok ? 'Correct' : 'Not correct'}</h2>
+            {result.note && <p>{result.note}</p>}
+            {(!result.ok || ex.kind === 'type' || ex.tag === 'listening' || ex.tag === 'tone') && (
+              <p className="reveal">
+                {ex.reveal.hanzi && <Zh>{ex.reveal.hanzi}</Zh>} {ex.reveal.p && <span className="pinyin">{ex.reveal.p}</span>}
+                {ex.reveal.en && <span className="reveal-en">{ex.reveal.en}</span>}
+              </p>
+            )}
+            {ex.why && <p>{ex.why}</p>}
+          </div>
+          <button ref={nextButton} type="button" className="button" onClick={() => advance()}>Next</button>
+        </footer>
+      )}
+    </div>
+  )
+}
