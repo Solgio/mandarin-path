@@ -14,7 +14,7 @@ Learn Mandarin Chinese from zero, in chapters that follow the HSK levels. It run
 - **Handwriting:** a separate section to write the words of each chapter with a finger, a pen or the mouse. Each stroke is checked for order, direction and shape: first tracing, then from memory. Words return when they are due.
 - **Character input without a Chinese keyboard:** type `wohenmang` and pick 我, 很, 忙.
 
-Content so far: HSK 1 complete, with all 300 words of its word list in fourteen chapters, and the first six chapters of HSK 2.
+Content so far: HSK 1 complete, with all 300 words of its word list in fourteen chapters, and HSK 2 complete, with all 197 words in eleven chapters.
 
 ## Audio
 

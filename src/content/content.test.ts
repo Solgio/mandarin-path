@@ -25,6 +25,13 @@ describe('course content', () => {
     expect(Object.keys(levels[0].list).filter((h) => !taught.has(h))).toEqual([])
   })
 
+  it('covers the whole HSK 2 list', () => {
+    // The official list has 200 entries for 197 words: 过 and 花 are listed twice, and 点 is also in HSK 1.
+    expect(Object.keys(levels[1].list)).toHaveLength(197)
+    const taught = new Set(allWords.map((w) => w.h))
+    expect(Object.keys(levels[1].list).filter((h) => !taught.has(h))).toEqual([])
+  })
+
   it('has unique grammar check ids', () => {
     const ids = chapters.flatMap((c) => c.grammar.flatMap((g) => g.checks.map((k) => k.id)))
     expect(new Set(ids).size).toBe(ids.length)

@@ -18,6 +18,11 @@ import { ch17 } from './ch17'
 import { ch18 } from './ch18'
 import { ch19 } from './ch19'
 import { ch20 } from './ch20'
+import { ch21 } from './ch21'
+import { ch22 } from './ch22'
+import { ch23 } from './ch23'
+import { ch24 } from './ch24'
+import { ch25 } from './ch25'
 import hsk1 from './hsk1-list.json'
 import hsk2 from './hsk2-list.json'
 import type { Chapter, Sentence, Word } from './types'
@@ -30,7 +35,7 @@ export type * from './types'
  */
 export const chapters: Chapter[] = [
   ch1, ch2, ch3, ch4, ch5, ch6, ch13, ch14, ch15, ch16, ch17, ch18, ch19, ch20,
-  ch7, ch8, ch9, ch10, ch11, ch12,
+  ch7, ch8, ch9, ch10, ch11, ch12, ch21, ch22, ch23, ch24, ch25,
 ]
 
 export const allWords: Word[] = chapters.flatMap((c) => c.words)

@@ -156,7 +156,7 @@ describe('exercises', () => {
       for (const key of keys) {
         if (strong) p.items[key] = { reps: 5, lapses: 0, ivl: 9, ease: 2.3, due: 0, debt: 0 }
         const ex = makeExercise(key, context(p))
-        if (!ex && /^w\|[吗的呢了得过吧们]\|listen$/.test(key)) continue
+        if (!ex && /^w\|[吗的呢了得过吧们地着啊]\|listen$/.test(key)) continue
         expect(ex, key).not.toBeNull()
         if (ex!.kind === 'choice') {
           expect(ex!.options.filter((o) => o.right), key).toHaveLength(1)
