@@ -48,6 +48,3 @@ export const joined = (s: Sentence | string) =>
 /** Pinyin is always derived from the word list, so it cannot drift from it. */
 export const sentencePinyin = (t: string) =>
   tokens(t).map((w) => wordByHanzi.get(w)?.p ?? w).join(' ')
-
-export const hsk1List = levels[0].list
-export const hsk1Total = Object.keys(hsk1List).length

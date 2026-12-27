@@ -13,7 +13,7 @@ Learn Mandarin Chinese from zero, in chapters that follow the HSK levels. It run
 - **Tone lab:** records a syllable and draws the pitch of your voice against the target tone, on the device.
 - **Character input without a Chinese keyboard:** type `wohenmang` and pick 我, 很, 忙.
 
-Content so far: HSK 1, chapters 1 to 6.
+Content so far: six chapters of HSK 1 and six of HSK 2. Neither level covers its full word list yet.
 
 ## Audio
 
@@ -43,8 +43,8 @@ Every push to `main` is checked and deployed to GitHub Pages.
 | `src/lib` | Storage, speech and pitch detection |
 | `src/ui` | Screens |
 
-**To add a chapter**, write `src/content/ch7.ts` like the others and append it in `src/content/index.ts`. Exercises are generated from it. The tests check that pinyin matches the HSK 1 list and that no sentence uses a word that has not been taught.
+**To add a chapter**, write `src/content/ch13.ts` like the others and append it in `src/content/index.ts`. Exercises are generated from it. The tests check that pinyin matches the HSK lists and that no sentence uses a word that has not been taught.
 
 ## Credits
 
-The HSK 1 word list and the character readings come from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT, see `src/content/hsk1-list.LICENSE`).
+The HSK word lists and the character readings come from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT, see `src/content/hsk1-list.LICENSE`).

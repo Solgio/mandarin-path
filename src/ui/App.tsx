@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { chapterIndex, chapters } from '../content'
 import type { Context } from '../engine/exercises'
 import { dayKey, streak, type Step, type Tag } from '../engine/memory'
-import { buildRepair, buildReview, buildStep, openMistakes, unlocked } from '../engine/session'
+import { buildRepair, buildReview, buildStep, currentLevel, openMistakes, unlocked } from '../engine/session'
 import { getProgress, useProgress } from '../lib/store'
 import { stopSpeaking } from '../lib/speech'
 import { ChapterPage } from './Chapter'
@@ -43,7 +43,7 @@ function Header() {
     <header className="app-head">
       <a className="brand" href="#/">
         <Zh className="seal">文</Zh>
-        <span><strong>Mandarin Path</strong><span className="level-badge">HSK 1</span></span>
+        <span><strong>Mandarin Path</strong><span className="level-badge">HSK {currentLevel(progress)}</span></span>
       </a>
       <span className="streak" role="img" aria-label={`${days} ${days === 1 ? 'day' : 'days'} in a row`}>
         <Icon name="flame" size={16} />{days}
