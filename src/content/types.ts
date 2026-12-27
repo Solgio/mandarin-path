@@ -2,7 +2,7 @@ export interface Word {
   h: string
   p: string
   en: string
-  /** Useful word that is not on the HSK 1 list. */
+  /** Useful word that is not on any HSK list used so far. */
   extra?: boolean
 }
 

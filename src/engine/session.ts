@@ -1,4 +1,4 @@
-import { chapterIndex, chapters, type Chapter } from '../content'
+import { chapterIndex, chapters, levels, type Chapter } from '../content'
 import {
   introExercise, makeExercise, matchExercise, sentenceKey, shuffle, singleTone, type Context, type Exercise,
 } from './exercises'
@@ -30,9 +30,15 @@ const make = (keys: string[], ctx: Context) =>
 export const unlocked = (p: Progress, chapter: number) =>
   chapter === 0 || passed(p, chapters[chapter - 1].id)
 
+/** The level being studied: that of the first chapter not passed yet, or the last one. */
+export const currentLevel = (p: Progress) =>
+  chapters.find((c) => !passed(p, c.id))?.level ?? levels[levels.length - 1].number
+
 /** Items with mistakes that have not been answered correctly often enough since. */
 export const openMistakes = (p: Progress) =>
   Object.keys(p.items).filter((k) => p.items[k].debt > 0)
+    // An update of the course can remove an exercise; it must not stay open for ever.
+    .filter((k) => makeExercise(k, { progress: p, audio: true, random: Math.random }) !== null)
     .sort((a, b) => p.items[b].debt - p.items[a].debt || p.items[b].lapses - p.items[a].lapses)
 
 /** Due items that can be practised on this device, most urgent first. */

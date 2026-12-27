@@ -149,6 +149,9 @@ export function singleTone(word: Word) {
   return rest.length || first.tone === 5 ? null : (first.tone as 1 | 2 | 3 | 4)
 }
 
+/** Particles such as 吗 have no tone of their own, and synthetic voices misread them when alone. */
+const isParticle = (word: Word) => singleTone(word) === null && syllables(word.p).length === 1
+
 function wordExercise(word: Word, skill: string, key: string, strong: boolean, ctx: Context): Exercise | null {
   const reveal = { hanzi: word.h, p: word.p, en: word.en }
   const pick = (byEar: boolean, label: (w: Word) => string, hanzi = false): Option[] =>
@@ -162,7 +165,7 @@ function wordExercise(word: Word, skill: string, key: string, strong: boolean, c
         hanzi: word.h, reveal, options: pick(false, (w) => w.en),
       }
     case 'listen':
-      if (!ctx.audio) return null
+      if (!ctx.audio || isParticle(word)) return null
       return strong
         ? {
             kind: 'type', key, tag: 'listening', want: 'either', audio: word.h, reveal,
@@ -188,6 +191,7 @@ function wordExercise(word: Word, skill: string, key: string, strong: boolean, c
             text: word.en, reveal, options: pick(false, (w) => w.h, true),
           }
     case 'speak':
+      if (isParticle(word)) return null
       return { kind: 'speak', key, tag: 'speaking', instruction: 'Say it aloud', hanzi: word.h, text: word.en, say: word.h, reveal }
     case 'tone': {
       const tone = singleTone(word)
@@ -280,6 +284,9 @@ export function grade(ex: Exercise, answer: string): Outcome {
     const fold = (s: string) => (ex.want === 'either' ? bare(s).replace(/[她它]/g, '他') : bare(s))
     const got = fold(answer)
     if (ex.answers.some((a) => fold(a) === got)) return { ...base, ok: true }
+    // The same goes for whole words that sound alike, such as 玩 and 完.
+    const typed = wordByHanzi.get(got)
+    if (ex.want === 'either' && typed && normalizePinyin(typed.p) === normalizePinyin(ex.p)) return { ...base, ok: true }
     if (ex.answers.some((a) => sortChars(a) === sortChars(got))) {
       return { ...base, ok: false, tag: 'order', note: 'Right characters, wrong order.' }
     }

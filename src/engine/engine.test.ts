@@ -4,7 +4,7 @@ import { distractors, grade, makeExercise, type Context } from './exercises'
 import { applyCandidate, candidates, pending } from './ime'
 import { DAY, emptyProgress, parseProgress, record, recordStep, streak, type Outcome, type Step } from './memory'
 import { comparePinyin, normalizePinyin, syllables } from './pinyin'
-import { buildRepair, buildReview, buildStep, dueKeys, openMistakes, requeue, unlocked } from './session'
+import { buildRepair, buildReview, buildStep, currentLevel, dueKeys, openMistakes, requeue, unlocked } from './session'
 
 const NOW = new Date(2026, 0, 15, 12).getTime()
 function rng(seed = 1) {
@@ -108,6 +108,14 @@ describe('exercises', () => {
     }
   })
 
+  it('accepts a word that sounds the same in a dictation', () => {
+    const p = emptyProgress()
+    p.items['w|玩|listen'] = { reps: 2, lapses: 0, ivl: 3, ease: 2.3, due: 0, debt: 0 }
+    const ex = makeExercise('w|玩|listen', context(p))!
+    expect(grade(ex, '完').ok).toBe(true)
+    expect(grade(ex, '忘').ok).toBe(false)
+  })
+
   it('gets harder once an item is known', () => {
     const p = emptyProgress()
     expect(makeExercise('w|忙|recall', context(p))?.kind).toBe('choice')
@@ -139,6 +147,7 @@ describe('exercises', () => {
       for (const key of keys) {
         if (strong) p.items[key] = { reps: 5, lapses: 0, ivl: 9, ease: 2.3, due: 0, debt: 0 }
         const ex = makeExercise(key, context(p))
+        if (!ex && /^w\|[吗的呢了得过]\|listen$/.test(key)) continue
         expect(ex, key).not.toBeNull()
         if (ex!.kind === 'choice') {
           expect(ex!.options.filter((o) => o.right), key).toHaveLength(1)
@@ -175,6 +184,19 @@ describe('sessions', () => {
     expect(keys('grammar')).toContain('w|忙|read')
     expect(keys('checkpoint')).not.toContain('w|忙|read')
     expect(buildRepair(context(p)).map((e) => e.key)).toEqual(['w|忙|read'])
+  })
+
+  it('forgets mistakes on exercises that no longer exist', () => {
+    const p = record(emptyProgress(), outcome('s|旧句子。|build', false), NOW)
+    expect(openMistakes(p)).toEqual([])
+  })
+
+  it('moves to the next level when every chapter of a level is passed', () => {
+    let p = emptyProgress()
+    expect(currentLevel(p)).toBe(1)
+    for (const c of chapters.filter((c) => c.level === 1)) p = recordStep(p, c.id, 'checkpoint', 0.9)
+    expect(currentLevel(p)).toBe(2)
+    expect(unlocked(p, chapters.findIndex((c) => c.level === 2))).toBe(true)
   })
 
   it('reviews what is due, mistakes first', () => {

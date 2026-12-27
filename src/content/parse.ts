@@ -3,7 +3,7 @@ import type { Sentence, Sound, Word } from './types'
 const rows = (text: string) =>
   text.trim().split('\n').map((line) => line.split('|').map((cell) => cell.trim()))
 
-/** One word per line: 汉字 | pinyin | English. A leading * marks a word outside the HSK 1 list. */
+/** One word per line: 汉字 | pinyin | English. A leading * marks a word outside the HSK lists. */
 export const words = (text: string): Word[] =>
   rows(text).map(([h, p, en]) =>
     h.startsWith('*') ? { h: h.slice(1), p, en, extra: true } : { h, p, en })

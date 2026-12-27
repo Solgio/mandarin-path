@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allWords, chapters, hsk1List, tokens } from './index'
+import { allWords, chapters, levels, tokens } from './index'
 
 const flat = (p: string) => p.toLowerCase().replace(/[\s'’]/g, '')
 
@@ -9,16 +9,26 @@ describe('course content', () => {
     expect(seen.filter((h, i) => seen.indexOf(h) !== i)).toEqual([])
   })
 
-  it('uses pinyin that matches the HSK 1 list, and marks extra words', () => {
-    for (const w of allWords) {
-      if (w.extra) expect(hsk1List[w.h], w.h).toBeUndefined()
-      else expect(hsk1List[w.h]?.map(flat), w.h).toContain(flat(w.p))
+  it('uses pinyin that matches the HSK lists, and marks extra words', () => {
+    // A level may also teach words that an earlier list has and earlier chapters left out.
+    for (const c of chapters) for (const w of c.words) {
+      const listed = levels.filter((l) => l.number <= c.level).flatMap((l) => l.list[w.h] ?? [])
+      if (w.extra) expect(listed, w.h).toEqual([])
+      else expect(listed.map(flat), w.h).toContain(flat(w.p))
     }
   })
 
   it('has unique grammar check ids', () => {
     const ids = chapters.flatMap((c) => c.grammar.flatMap((g) => g.checks.map((k) => k.id)))
     expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('uses each sound, sentence and level once and in order', () => {
+    const sounds = chapters.flatMap((c) => c.sounds.groups.flat().map((s) => s.h))
+    const texts = chapters.flatMap((c) => c.sentences.map((s) => s.t))
+    for (const list of [sounds, texts]) expect(list.filter((x, i) => list.indexOf(x) !== i)).toEqual([])
+    const order = chapters.map((c) => c.level)
+    expect(order).toEqual([...order].sort())
   })
 
   const known = new Set<string>()

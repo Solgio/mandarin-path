@@ -4,20 +4,36 @@ import { ch3 } from './ch3'
 import { ch4 } from './ch4'
 import { ch5 } from './ch5'
 import { ch6 } from './ch6'
+import { ch7 } from './ch7'
+import { ch8 } from './ch8'
+import { ch9 } from './ch9'
+import { ch10 } from './ch10'
+import { ch11 } from './ch11'
+import { ch12 } from './ch12'
 import hsk1 from './hsk1-list.json'
+import hsk2 from './hsk2-list.json'
 import type { Chapter, Sentence, Word } from './types'
 
 export type * from './types'
 
 /** To add a chapter, write its file and append it here. Nothing else needs to change. */
-export const chapters: Chapter[] = [ch1, ch2, ch3, ch4, ch5, ch6]
+export const chapters: Chapter[] = [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8, ch9, ch10, ch11, ch12]
 
 export const allWords: Word[] = chapters.flatMap((c) => c.words)
 export const wordByHanzi = new Map(allWords.map((w) => [w.h, w]))
 export const chapterIndex = (id: string) => chapters.findIndex((c) => c.id === id)
 
-export const hsk1List: Record<string, string[]> = hsk1
-export const hsk1Total = Object.keys(hsk1List).length
+export interface Level {
+  number: number
+  name: string
+  /** The official word list: word → accepted pinyin. */
+  list: Record<string, string[]>
+}
+
+export const levels: Level[] = [
+  { number: 1, name: 'First conversations', list: hsk1 },
+  { number: 2, name: 'Everyday life', list: hsk2 },
+]
 
 export const PUNCTUATION = /[\s，。！？、,.!?;:；：“”"'’…]/g
 
@@ -32,3 +48,6 @@ export const joined = (s: Sentence | string) =>
 /** Pinyin is always derived from the word list, so it cannot drift from it. */
 export const sentencePinyin = (t: string) =>
   tokens(t).map((w) => wordByHanzi.get(w)?.p ?? w).join(' ')
+
+export const hsk1List = levels[0].list
+export const hsk1Total = Object.keys(hsk1List).length
