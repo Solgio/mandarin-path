@@ -5,6 +5,7 @@ export const ch4: Chapter = {
   id: 'c4',
   level: 1,
   title: 'Numbers, dates and time',
+  zh: '几点',
   goal: 'Count to 99, tell the time and date, and say how old you are.',
   sounds: {
     title: 'z, c, s and zh, ch, sh',

@@ -5,6 +5,7 @@ export const ch3: Chapter = {
   id: 'c3',
   level: 1,
   title: 'My family',
+  zh: '我的家',
   goal: 'Introduce your family and say what you have.',
   sounds: {
     title: 'With or without a puff of air',

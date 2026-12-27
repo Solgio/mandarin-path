@@ -5,6 +5,7 @@ export const ch2: Chapter = {
   id: 'c2',
   level: 1,
   title: 'Who are you?',
+  zh: '你叫什么',
   goal: 'Say your name, where you are from and which languages you speak.',
   sounds: {
     title: 'j, q, x and zh, ch, sh',

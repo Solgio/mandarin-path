@@ -5,6 +5,7 @@ export const ch6: Chapter = {
   id: 'c6',
   level: 1,
   title: 'Where are you going?',
+  zh: '去哪儿',
   goal: 'Say where you are, where you are going and how you get there.',
   sounds: {
     title: 'Endings -n and -ng',

@@ -5,6 +5,7 @@ export const ch1: Chapter = {
   id: 'c1',
   level: 1,
   title: 'Hello, and the four tones',
+  zh: '你好',
   goal: 'Greet someone, ask how they are, thank them and say goodbye.',
   sounds: {
     title: 'The four tones',

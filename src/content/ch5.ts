@@ -5,6 +5,7 @@ export const ch5: Chapter = {
   id: 'c5',
   level: 1,
   title: 'Eating and shopping',
+  zh: '多少钱',
   goal: 'Say what you would like, ask the price and react to it.',
   sounds: {
     title: 'u and ü',

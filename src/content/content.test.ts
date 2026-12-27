@@ -37,7 +37,7 @@ describe('course content', () => {
       const unknown = all.flatMap(tokens).filter((w) => !known.has(w))
       expect(unknown).toEqual([])
 
-      const checks = c.grammar.flatMap((g) => g.checks).flatMap((k) => [k.q, ...k.options]).join('')
+      const checks = c.grammar.flatMap((g) => g.checks).flatMap((k) => [k.q, ...k.options]).join('') + c.zh
       const unknownChars = [...checks].filter((ch) => /\p{Script=Han}/u.test(ch) && !knownChars.has(ch))
       expect(unknownChars).toEqual([])
     })

@@ -3,7 +3,7 @@ import { allWords, chapters, wordByHanzi } from '../content'
 import { distractors, grade, makeExercise, type Context } from './exercises'
 import { applyCandidate, candidates, pending } from './ime'
 import { DAY, emptyProgress, parseProgress, record, recordStep, streak, type Outcome, type Step } from './memory'
-import { comparePinyin, normalizePinyin } from './pinyin'
+import { comparePinyin, normalizePinyin, syllables } from './pinyin'
 import { buildRepair, buildReview, buildStep, dueKeys, openMistakes, requeue, unlocked } from './session'
 
 const NOW = new Date(2026, 0, 15, 12).getTime()
@@ -30,6 +30,16 @@ describe('pinyin', () => {
         .normalize('NFC')
       expect(comparePinyin(typed, w.p, w.h), `${w.h} ${typed}`).toBe('exact')
     }
+  })
+
+  it('splits every word into one coloured syllable per character', () => {
+    for (const w of allWords) {
+      const parts = syllables(w.p)
+      expect(parts.map((s) => s.text).join('')).toBe(w.p)
+      expect(parts.length, w.p).toBe(w.h.replace(/(?<=.)儿/, '').length)
+    }
+    expect(syllables('wǒ bù máng').map((s) => s.tone)).toEqual([3, 4, 2])
+    expect(syllables('xièxie').map((s) => s.tone)).toEqual([4, 5])
   })
 
   it('tells wrong tones from wrong sounds, and accepts tone changes of 不', () => {

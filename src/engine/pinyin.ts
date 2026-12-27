@@ -40,3 +40,19 @@ export function comparePinyin(given: string, expected: string, hanzi: string): P
   if (new RegExp(`^${pattern}$`, 'u').test(got)) return 'exact'
   return stripTones(got) === stripTones(want) ? 'tones' : 'wrong'
 }
+
+export interface Syllable {
+  text: string
+  /** 1 to 4, or 5 for the neutral tone. */
+  tone: number
+}
+
+/** "xièxie" → xiè (4), xie (5). Spaces stay attached, so the texts join back to the input. */
+export function syllables(p: string): Syllable[] {
+  const vowel = 'aeiouüāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ'
+  const one = new RegExp(`[^${vowel}]*[${vowel}]+(?:(?:ng|n|r)(?![${vowel}]))?[^\\p{L}]*`, 'giu')
+  return (p.match(one) ?? [p]).map((text) => {
+    const mark = text.normalize('NFD').match(TONE_MARKS)?.[0]
+    return { text, tone: mark ? '\u0304\u0301\u030c\u0300'.indexOf(mark) + 1 : 5 }
+  })
+}

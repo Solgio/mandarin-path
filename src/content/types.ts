@@ -56,6 +56,8 @@ export interface Chapter {
   id: string
   level: number
   title: string
+  /** Short Chinese title, made of words from the chapter. */
+  zh: string
   goal: string
   sounds: SoundLesson
   words: Word[]
