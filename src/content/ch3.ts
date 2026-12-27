@@ -15,7 +15,7 @@ export const ch3: Chapter = {
       'The same contrast separates **j/q**, **zh/ch** and **z/c**.',
     ],
     groups: soundGroups(`
-八 bā, 趴 pā
+包 bāo, 抛 pāo
 大 dà, 踏 tà
 狗 gǒu, 口 kǒu
 肚 dù, 兔 tù

@@ -16,7 +16,7 @@ export const ch6: Chapter = {
     ],
     groups: soundGroups(`
 饭 fàn, 放 fàng
-山 shān, 商 shāng
+班 bān, 帮 bāng
 心 xīn, 星 xīng
 看 kàn, 抗 kàng
 金 jīn, 京 jīng`),
