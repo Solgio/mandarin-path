@@ -374,9 +374,9 @@ h3 { margin: 0; font-size: 1.0625rem; line-height: 1.3; font-weight: 700; }
 .entry-word { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.625rem; }
 .entry-word .zh { font-size: 1.5rem; font-weight: 600; line-height: 1.35; }
 .entry-en { grid-column: 1; color: var(--soft); }
-.level { grid-area: 1 / 2 / span 2; padding: 0.125rem 0.625rem; border-radius: 1rem; border: 1px solid var(--line); color: var(--soft); font-size: 0.8125rem; font-weight: 700; white-space: nowrap; }
-.level.again { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
-.level.known { background: var(--good-bg); border-color: transparent; color: var(--good); }
+.knowledge { grid-area: 1 / 2 / span 2; padding: 0.125rem 0.625rem; border-radius: 1rem; border: 1px solid var(--line); color: var(--soft); font-size: 0.8125rem; font-weight: 700; white-space: nowrap; }
+.knowledge.again { background: var(--accent-soft); border-color: transparent; color: var(--accent-text); }
+.knowledge.known { background: var(--good-bg); border-color: transparent; color: var(--good); }
 .skill-levels { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr)); gap: 0.5rem; }
 .skill-levels li { display: grid; font-size: 0.875rem; }
 .skill-levels .again { color: var(--accent-text); } .skill-levels .known { color: var(--good); }

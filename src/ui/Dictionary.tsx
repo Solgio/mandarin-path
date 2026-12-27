@@ -73,7 +73,7 @@ function WordEntry({ entry, level }: { entry: Entry; level: Knowledge }) {
         <summary>
           <span className="entry-word"><Zh>{word.h}</Zh> <Pinyin p={word.p} /></span>
           <span className="entry-en">{word.en}</span>
-          <span className={`level ${level}`}>{LEVELS[level]}</span>
+          <span className={`knowledge ${level}`}>{LEVELS[level]}</span>
         </summary>
         {open && <Details entry={entry} />}
       </details>
