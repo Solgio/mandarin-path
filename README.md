@@ -1,0 +1,49 @@
+# Mandarin Path
+
+Learn Mandarin Chinese from zero, in chapters that follow the HSK levels. It runs in the browser, installs on Android, and works offline.
+
+**Open the app: https://solgio.github.io/mandarin-path/**
+
+## What it does
+
+- **Theory and practice per chapter:** pronunciation, words, grammar, listening, writing (typing) and a checkpoint. 80% opens the next chapter.
+- **Mixed exercises:** multiple choice, matching, sentence building, gap filling, dictation, typed pinyin, typed characters, speaking.
+- **Mistakes shape practice:** each error is saved with its cause (wrong tone, wrong sound, wrong order). It returns in the same session, in later chapters and in spaced review until it is answered correctly twice. Words you confuse become each other's wrong options.
+- **Tone lab:** records a syllable and draws the pitch of your voice against the target tone, on the device.
+- **Character input without a Chinese keyboard:** type `wohenmang` and pick 我, 很, 忙.
+
+Content so far: HSK 1, chapters 1 to 6.
+
+## Audio
+
+Listening uses the Mandarin voice of the device, so quality varies. The Settings page explains how to add a voice on Android. "Check with the microphone" uses the browser's speech service, which usually sends the recording online.
+
+## Progress
+
+Progress is saved only in the browser. Use Settings to save a backup or move to another device.
+
+## Development
+
+Vite, React and TypeScript, with no backend.
+
+```sh
+npm install
+npm run dev     # local server
+npm run check   # types and tests
+npm run build
+```
+
+Every push to `main` is checked and deployed to GitHub Pages.
+
+| Folder | Contents |
+| --- | --- |
+| `src/content` | The course. One file per chapter |
+| `src/engine` | Exercises, answer checking, memory and session building. No browser code |
+| `src/lib` | Storage, speech and pitch detection |
+| `src/ui` | Screens |
+
+**To add a chapter**, write `src/content/ch7.ts` like the others and append it in `src/content/index.ts`. Exercises are generated from it. The tests check that pinyin matches the HSK 1 list and that no sentence uses a word that has not been taught.
+
+## Credits
+
+The HSK 1 word list comes from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT, see `src/content/hsk1-list.LICENSE`).
