@@ -85,11 +85,13 @@ export function searchWords(entries: Entry[], query: string): Entry[] {
   const q = query.trim().replace(/\s+/g, ' ')
   if (!q) return entries
   const rank = ranker(q)
-  return entries
-    .map((entry) => ({ entry, r: rank(entry.word.h) }))
-    .filter((x): x is { entry: Entry; r: number } => x.r !== undefined)
-    .sort((a, b) => a.r - b.r)
-    .map((x) => x.entry)
+  // One list per rank, each in the order of the entries. This is quicker than sorting.
+  const found: Entry[][] = [[], [], [], []]
+  for (const entry of entries) {
+    const r = rank(entry.word.h)
+    if (r !== undefined) found[r].push(entry)
+  }
+  return found.flat()
 }
 
 /** Best match in the whole course, for a search that finds nothing among the learned words. */

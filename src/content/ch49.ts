@@ -124,7 +124,7 @@ export const ch49: Chapter = {
     lines: [
       { who: 'Teacher', t: '这 是 咱们 的 最后 一 节 课。 大家 感到 怎么样？', en: 'This is our last lesson. How does everybody feel?' },
       { who: 'Anna', t: '我 很 开心， 可是 也 有点儿 难过。', en: 'I am happy, but also a bit sad.' },
-      { who: 'Li Ming', t: '我们 学 了 好多 常用 的 词。', en: 'We have learned a lot of useful words.' },
+      { who: 'Li Ming', t: '我们 学 了 好多 常用 的 词。', en: 'We have learned a lot of common words.' },
       { who: 'Teacher', t: '对。 以后 最好 每 天 复习 一会儿。', en: 'Right. From now on you had better revise a little every day.' },
       { who: 'Anna', t: '老师， 课 结束 以后 我们 一块儿 吃 饭， 行 吗？', en: 'Shall we eat together after the lesson?' },
       { who: 'Teacher', t: '当然！ 今天 我 请客。', en: 'Of course! It is on me today.' },

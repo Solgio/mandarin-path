@@ -68,7 +68,7 @@ export const ch30: Chapter = {
         'For “do not have to”, do not use 不得. Say 不用.',
       ],
       examples: sentences(`
-你 感冒 了， 应该 休息。 | You have a cold, you should rest.`),
+你 感冒 了， 得 休息。 | You have a cold, you must rest.`),
       checks: [
         { id: 'h30-3', kind: 'judge', q: 'In which sentence is 得 read děi?', en: '得 = have to', options: ['我得去医院。', '他跑得很快。', '你说得很好。'], why: 'Here 得 comes before the verb 去 and means “have to”.' },
         { id: 'h30-4', kind: 'judge', q: 'What does 我得回家了 mean?', en: '我得回家了', options: ['I have to go home.', 'I got home.', 'I go home well.'], why: 'Before a verb, 得 is děi, “have to”.' },
@@ -95,7 +95,7 @@ export const ch30: Chapter = {
 孩子 发烧 了， 要 去 医院。 | The child has a fever and needs to go to hospital.
 我 的 脚 和 腿 都 很 疼。 | My feet and legs hurt.
 她 的 脸 很 热， 可能 发烧 了。 | Her face is hot, she may have a fever.
-请 把 嘴 打开。 | Please open your mouth.
+她 的 嘴 很 小。 | She has a small mouth.
 睡觉 前 要 刷 牙。 | Brush your teeth before you sleep.
 我 想 买 一 个 新 牙刷。 | I would like to buy a new toothbrush.
 她 的 头发 很 长。 | Her hair is long.

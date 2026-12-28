@@ -137,6 +137,28 @@ export const tokens = (t: string) =>
 export const joined = (s: Sentence | string) =>
   (typeof s === 'string' ? s : s.t).replaceAll(' ', '')
 
-/** Pinyin is always derived from the word list, so it cannot drift from it. */
-export const sentencePinyin = (t: string) =>
-  tokens(t).map((w) => wordByHanzi.get(w)?.p ?? w).join(' ')
+/**
+ * Words that sound different in some sentences, where they are another word: the pattern is matched from the word on.
+ * 过 as a verb of its own is guò, after another verb it is the light guo of the word list. 得 before a verb is děi, “must”.
+ */
+const OTHER_READINGS = [
+  { h: '过', p: 'guò', en: 'to pass, to go through', at: /^过 (马路|安检|了 安检|得)|^过 的$/ },
+  { h: '得', p: 'děi', en: 'must, to have to', at: /^得 休息/ },
+]
+
+/** Pinyin of each word in a sentence. It is always derived from the word list, so it cannot drift from it. */
+export const wordReadings = (t: string) => {
+  const words = tokens(t)
+  return words.map((w, i) => {
+    const other = OTHER_READINGS.find((o) => o.h === w && o.at.test(words.slice(i).join(' ')))
+    return other?.p ?? wordByHanzi.get(w)?.p ?? w
+  })
+}
+
+/** A word as it is used in a sentence with this pinyin. */
+export const wordIn = (word: Word, pinyin: string): Word => {
+  const other = OTHER_READINGS.find((o) => o.h === word.h && pinyin.split(' ').includes(o.p))
+  return other ? { ...word, p: other.p, en: other.en } : word
+}
+
+export const sentencePinyin = (t: string) => wordReadings(t).join(' ')

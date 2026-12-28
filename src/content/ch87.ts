@@ -94,7 +94,7 @@ export const ch87: Chapter = {
   ],
   sentences: sentences(`
 关键 是 不要 放弃。 | The key is not to give up.
-坐 高铁 又 快速 又 舒服。 | The high-speed train is fast and comfortable.
+请 大家 快速 离开 教室。 | Everybody, please leave the classroom quickly.
 这些 是 最 基本 的 语法。 | These are the most basic grammar points.
 这个 小 词典 便于 旅行 的 时候 使用。 | This small dictionary is handy when travelling.
 给 您 带 来 不便， 十分 抱歉。 | We are very sorry for the inconvenience.

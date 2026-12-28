@@ -57,7 +57,7 @@ export const ch70: Chapter = {
 我 通过 看 电影 学习 口语。 | I learn spoken Chinese by watching films.
 她 通过 了 这 次 考试。 | She passed this exam.`),
       checks: [
-        { id: 'h70-1', kind: 'gap', q: '___ 这次活动，我认识了很多朋友。', en: 'Through this activity I got to know many friends.', options: ['通过', '经过了', '超过'], why: '通过 names the means.' },
+        { id: 'h70-1', kind: 'gap', q: '___ 这次活动，我认识了很多朋友。', en: 'Through this activity I got to know many friends.', options: ['通过', '关于', '超过'], why: '通过 names the means.' },
         { id: 'h70-2', kind: 'judge', q: 'What does 我没通过考试 mean?', en: '我没通过考试', options: ['I did not pass the exam', 'I did not take the exam', 'I have finished the exam'], why: '通过考试 is “to pass an exam”.' },
       ],
     },
@@ -117,7 +117,7 @@ export const ch70: Chapter = {
       { who: 'Li Ming', t: '你 的 普通话 真 流利！ 有 什么 好 方法？', en: 'Your Mandarin is so fluent! What is your method?' },
       { who: 'Anna', t: '每 天 积累 几 个 词语， 不断 练习。', en: 'I collect a few words every day and practise all the time.' },
       { who: 'Li Ming', t: '语法 呢？ 我 觉得 英语 的 语法 太 难 了。', en: 'And grammar? I find English grammar too hard.' },
-      { who: 'Anna', t: '不要 怕 错误。 我 是 通过 跟 朋友 聊天儿 学 的。', en: 'Do not be afraid of mistakes. I learned it by chatting with friends.' },
+      { who: 'Anna', t: '不要 怕 说 错。 我 是 通过 跟 朋友 聊天儿 学 的。', en: 'Do not be afraid of mistakes. I learned it by chatting with friends.' },
       { who: 'Li Ming', t: '遇到 不 认识 的 词 怎么办？', en: 'What do you do when you meet a word you do not know?' },
       { who: 'Anna', t: '先 猜 一 猜， 再 查 词典。', en: 'First guess, then look it up.' },
     ],

@@ -12,7 +12,7 @@ export const ch33: Chapter = {
     body: [
       'For **x** the tongue lies flat with its tip down, and the lips smile.',
       'For **sh** the tongue curls back, and the sound is darker.',
-      'x is only followed by i or ü, sh never is.',
+      'x is only followed by i or ü. After sh the letter i is not the “ee” of **xǐ**: in **shǐ** the tongue stays curled back.',
     ],
     groups: soundGroups(`
 喜 xǐ, 史 shǐ
@@ -72,7 +72,7 @@ export const ch33: Chapter = {
 你 能 把 铅笔 借 给 我 吗？ | Can you lend me your pencil?`),
       checks: [
         { id: 'c33-3', kind: 'judge', q: 'What does 我借给他一百块 mean?', en: '我借给他一百块', options: ['I lend him a hundred yuan.', 'I borrow a hundred yuan from him.', 'I give him back a hundred yuan.'], why: '借给 is to lend to someone.' },
-        { id: 'c33-4', kind: 'gap', q: '我 ___ 图书馆借了两本书。', en: 'I borrowed two books from the library.', options: ['跟', '把', '比'], why: 'You borrow 跟 somebody, or 从 a place.' },
+        { id: 'c33-4', kind: 'gap', q: '我 ___ 老师借了两本书。', en: 'I borrowed two books from the teacher.', options: ['跟', '把', '比'], why: 'You borrow 跟 somebody, but 从 a place.' },
       ],
     },
     {

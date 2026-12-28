@@ -53,7 +53,7 @@ export const ch56: Chapter = {
       pattern: '穿 + clothes, shoes · 戴 + hat, glasses, watch',
       body: [
         'What you step or slip into is **穿**. What you put **on** head, eyes, hands or neck is **戴**.',
-        'Both are taken off with **脱**, though for glasses people also say 拿下来.',
+        'Clothes and shoes come off with **脱**. Hats, glasses and watches come off with 摘 (zhāi), which is not on the lists so far.',
       ],
       examples: sentences(`
 他 戴 着 一 顶 黑色 的 帽子。 | He is wearing a black hat.
@@ -80,7 +80,7 @@ export const ch56: Chapter = {
     },
     {
       title: 'A little: 稍 and 稍微',
-      pattern: '稍微 + adjective + 一点儿 / 有点儿',
+      pattern: '稍微 + adjective + 一点儿 · 稍微 + 有点儿 + adjective',
       body: [
         '**稍微** needs a small amount after it: **稍微**大**一点儿**, **稍微**等**一下**.',
         '**稍** is the short form, used with one-syllable words: 请**稍**等.',
@@ -110,7 +110,7 @@ export const ch56: Chapter = {
 有的 人 低价 买 进来， 高价 卖 出去。 | Some people buy at a low price and sell at a high price.
 男士 皮鞋 在 二 楼。 | Men's leather shoes are on the second floor.
 我 对 这里 的 服务 十分 满意。 | I am extremely satisfied with the service here.
-这 件 衣服 实在 太 贵 了。 | These clothes are really too expensive.`),
+这 件 衣服 实在 太 贵 了。 | This piece of clothing is really too expensive.`),
   dialogue: {
     title: 'In the clothes shop',
     lines: [

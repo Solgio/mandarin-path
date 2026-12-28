@@ -98,7 +98,7 @@ export const ch60: Chapter = {
 他 感冒 了， 鼻子 很 难受。 | He has a cold, his nose feels bad.
 打 完 网球， 我 的 胳膊 很 疼。 | After playing tennis my arm hurts a lot.
 多 喝 水 对 皮肤 好。 | Drinking a lot of water is good for the skin.
-你 的 手 出 血 了！ | Your hand is bleeding!
+你 的 手 上 有 血！ | There is blood on your hand!
 他 咳 了 一 个 晚上， 没 睡 好。 | He coughed all night and did not sleep well.
 你 咳嗽 几 天 了？ | How many days have you been coughing?
 孩子 都 不 喜欢 打针。 | No child likes injections.

@@ -11,7 +11,7 @@ export const ch84: Chapter = {
     title: 'Regional, area and difference',
     body: [
       '**gèdì** has two falls in a row. The second one is just as strong as the first.',
-      '**gège** and **gēge** differ only in the first tone.',
+      '**gègè** “each” falls twice. **gēge** “older brother” starts high and ends light.',
     ],
     groups: soundGroups(`
 哥哥 gēge, 各个 gègè

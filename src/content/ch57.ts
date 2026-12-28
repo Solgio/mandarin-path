@@ -121,7 +121,7 @@ export const ch57: Chapter = {
       { who: 'Li Ming', t: '我 爸爸。 他 是 厨师， 尤其 会 做 烤 鱼。', en: 'My dad. He is a chef, he is especially good at roast fish.' },
     ],
     questions: [
-      { q: 'What is wrong with the soup?', options: ['It is too salty', 'It is too hot', 'It is sour'] },
+      { q: 'What is wrong with the soup?', options: ['It is a bit salty', 'It is too hot', 'It is sour'] },
       { q: 'What is his father\'s speciality?', options: ['Roast fish', 'Tomato soup', 'Noodles'] },
     ],
   },

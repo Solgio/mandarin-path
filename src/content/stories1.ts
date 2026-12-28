@@ -137,13 +137,13 @@ export default `
 “还 要 吗？” 李明 问。 | “Do you want more?” asks Li Ming.
 “再 给 我 两 个 吧！” | “Give me two more!”
 李明 说： “对不起， 没有 饺子 了！” | Li Ming says: “Sorry, there are no dumplings left!”
-? What does Anna order? | Only tea | Dumplings | Noodles
+? What does Anna order at first? | Only tea | Dumplings | Noodles
 ? How many dumplings does she ask for in all? | Four | One | Two
 ? What is the problem at the end? | There are no dumplings left | The tea is cold | The dumplings are bad
 
 # c18 | 一 件 新 衣服 | The same dress twice
 安娜 想 买 一 件 新 衣服。 | Anna wants to buy something new to wear.
-商店 里 有 一 件 很 漂亮。 | There is a beautiful one in the shop.
+商店 里 有 一 件 很 漂亮 的。 | There is a beautiful one in the shop.
 “这 件 多少 钱？” “四 百 元。” | “How much is this one?” “Four hundred yuan.”
 “太 贵 了！ 能 便宜 一点儿 吗？” | “Too expensive! Can it be a little cheaper?”
 “可以， 一半， 二 百 元。” | “Yes, half, two hundred yuan.”

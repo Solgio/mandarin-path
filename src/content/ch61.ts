@@ -97,7 +97,7 @@ export const ch61: Chapter = {
 我们 应该 减少 塑料 垃圾。 | We should reduce plastic waste.
 吃 了 药 以后， 头痛 减轻 了 很 多。 | After taking the medicine the headache eased a lot.
 跑 了 半 个 小时， 他 全身 是 汗。 | After half an hour of running he was covered in sweat.
-窗户 关 着， 房间 里 没有 新鲜 的 气。 | The window is shut, there is no fresh air in the room.
+我 的 自行车 没 气 了。 | My bike has a flat tyre.
 我 没有 力气 了， 休息 一下 吧。 | I have no strength left, let's have a rest.
 教练 教 我们 打 网球。 | The coach teaches us tennis.
 晚饭 以后 我们 去 公园 散步。 | After dinner we go for a walk in the park.

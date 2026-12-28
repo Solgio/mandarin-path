@@ -100,7 +100,7 @@ export const ch64: Chapter = {
 这里 的 自然 环境 很 好。 | The natural environment here is good.
 老虎 住 在 森林 里。 | Tigers live in the forest.
 植物 需要 阳光 和 水。 | Plants need sunshine and water.
-秋天 到 了， 叶子 都 变 黄色 了。 | Autumn has come and the leaves have all turned yellow.
+秋天 到 了， 叶子 都 变 了 颜色。 | Autumn has come and the leaves have all changed colour.
 每 年 春天 我们 都 去 种树。 | We go and plant trees every spring.
 孩子 长大 了， 衣服 都 小 了。 | The child has grown up, all the clothes are too small.
 熊 冬天 在 睡觉。 | Bears sleep in winter.
@@ -121,7 +121,7 @@ export const ch64: Chapter = {
       { who: 'Anna', t: '这里 的 空气 真 好！', en: 'The air is so good here!' },
       { who: 'Li Ming', t: '是 啊， 这些 树 都 有 一 百 多 年 了。', en: 'Yes, these trees are all more than a hundred years old.' },
       { who: 'Anna', t: '森林 里 有 老虎 吗？', en: 'Are there tigers in the forest?' },
-      { who: 'Li Ming', t: '以前 有， 而 现在 只有 熊。', en: 'There used to be, but now there are only bears.' },
+      { who: 'Li Ming', t: '以前 有， 但是 现在 只 有 熊。', en: 'There used to be, but now there are only bears.' },
       { who: 'Anna', t: '熊？ 我们 快 走 吧！', en: 'Bears? Let\'s go quickly!' },
       { who: 'Li Ming', t: '别 怕， 它们 住 在 很 远 的 山 里。 你 看， 这儿 有 垃圾， 我们 把 它 带 走 吧。', en: 'Do not be afraid, they live in the mountains far away. Look, there is rubbish here, let\'s take it with us.' },
     ],

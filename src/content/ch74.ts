@@ -11,7 +11,7 @@ export const ch74: Chapter = {
     title: 'To become, to be called',
     body: [
       '**chéngwéi** “to become” rises twice. **chēngwéi** “to be called” starts high.',
-      '**jiārù** and **jiǎrú** swap their tones completely.',
+      '**jiārù** “to join” starts high and falls. **jiǎrú** “if” starts low and rises.',
     ],
     groups: soundGroups(`
 成为 chéngwéi, 称为 chēngwéi
@@ -53,7 +53,7 @@ export const ch74: Chapter = {
         'What follows is a noun phrase: put **的** before the verb that names the change.',
       ],
       examples: sentences(`
-随着 技术 的 发展， 工作 越 来 越 快。 | As technology develops, work gets faster and faster.
+随着 技术 的 发展， 生活 越 来 越 方便。 | As technology develops, life gets more and more convenient.
 随着 年龄 的 增长， 他 变 得 很 有 耐心。 | As he grew older he became patient.`),
       checks: [
         { id: 'h74-1', kind: 'judge', q: 'Which sentence is correct?', en: 'As the economy grew, incomes rose.', options: ['随着经济的增长，收入提高了。', '随着经济很增长，收入提高了。', '经济随着增长，收入的提高了。'], why: '随着 + noun + 的 + change.' },

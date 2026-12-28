@@ -10,7 +10,7 @@ export const ch52: Chapter = {
   sounds: {
     title: 'Same sounds, different first tone',
     body: [
-      'In all three rows only the tones change. **bízi** rises, **bēizi** stays high, **bèizi** falls.',
+      'In the first and last rows only the tones change: **bízi** rises, **bēizi** stays high, **bèizi** falls. In the middle row the tones are the same, but **t** has a puff of air and **d** has none.',
       'The ending **zi** is light and takes no tone of its own.',
     ],
     groups: soundGroups(`

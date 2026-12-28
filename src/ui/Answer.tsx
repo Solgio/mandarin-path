@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { wordByHanzi, type Word } from '../content'
+import { wordByHanzi, wordIn, type Word } from '../content'
 import { shuffle, type Exercise } from '../engine/exercises'
 import { applyCandidate, candidates, pending } from '../engine/ime'
 import type { Outcome } from '../engine/memory'
@@ -121,12 +121,15 @@ function Typing({ ex, result, onSubmit }: Graded<'type'>) {
 
 function Order({ ex, result, onSubmit }: Graded<'order'>) {
   const [picked, setPicked] = useState<number[]>([])
-  const tile = (i: number, action: () => void) => (
-    <button key={i} type="button" className="tile" disabled={result !== null} onClick={action}>
-      <Zh>{ex.tiles[i]}</Zh>
-      <span className="pinyin small">{wordByHanzi.get(ex.tiles[i])?.p}</span>
-    </button>
-  )
+  const tile = (i: number, action: () => void) => {
+    const word = wordByHanzi.get(ex.tiles[i])
+    return (
+      <button key={i} type="button" className="tile" disabled={result !== null} onClick={action}>
+        <Zh>{ex.tiles[i]}</Zh>
+        <span className="pinyin small">{word && wordIn(word, ex.reveal.p ?? '').p}</span>
+      </button>
+    )
+  }
   return (
     <>
       <div className="tray" aria-label="Your sentence">

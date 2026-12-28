@@ -51,7 +51,7 @@ export const ch88: Chapter = {
         '因为 can come second in a sentence: 我没去，**因为**很忙. 由于 normally comes first.',
       ],
       examples: sentences(`
-由于 天气 的 原因， 航班 取消 了。 | The flight was cancelled due to the weather.
+由于 天气 原因， 航班 取消 了。 | The flight was cancelled due to the weather.
 他 帮助 了 很 多 人， 因此 大家 都 尊重 他。 | He has helped many people, therefore everybody respects him.`),
       checks: [
         { id: 'h88-1', kind: 'judge', q: 'Which sentence is correct?', en: 'I did not go because I was ill.', options: ['我没去，因为我病了。', '我没去，由于我病了。', '我没去，因此我病了。'], why: 'In second place only 因为 is natural.' },
@@ -127,7 +127,7 @@ export const ch88: Chapter = {
   dialogue: {
     title: 'The last lesson of the level',
     lines: [
-      { who: 'Teacher', t: '各位 同学， 今天 我们 学 完 了 全部 的 内容！', en: 'Dear students, today we have finished the whole course book!' },
+      { who: 'Teacher', t: '各位 同学， 今天 我们 学 完 了 全部 的 内容！', en: 'Dear students, today we have finished all the content!' },
       { who: 'Anna', t: '真 的 吗？ 我 本来 以为 很 难， 其实 并 不 难。', en: 'Really? I had thought it would be hard, but it is not hard at all.' },
       { who: 'Teacher', t: '那 是 因为 你们 很 积极， 表现 非常 好。', en: 'That is because you were active and did so well.' },
       { who: 'Li Ming', t: '老师， 我们 要 表示 感谢！ 这 是 专门 为 您 准备 的 礼物。', en: 'Teacher, we want to say thank you! This is a present specially for you.' },

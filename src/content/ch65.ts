@@ -81,7 +81,7 @@ export const ch65: Chapter = {
       pattern: '千万 + 别 / 不要 / 要 + verb',
       body: [
         '**千万** makes a warning urgent: **千万别**忘了带护照！',
-        'It is used only to give advice to others, never about yourself.',
+        'It is mostly advice to others. About yourself it is a strong reminder: 我**千万**不能迟到.',
       ],
       examples: sentences(`
 千万 别 忘 了 带 护照！ | Whatever you do, do not forget your passport!

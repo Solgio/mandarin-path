@@ -11,7 +11,7 @@ export const ch75: Chapter = {
     title: 'Reply, restore, look for',
     body: [
       '**huífù** “to reply” rises, **huīfù** “to recover” stays high.',
-      'Computer words are often two falling tones or two high ones. Listen for the exception.',
+      '**shípǐn** “food” rises, then stays low. **shìpín** “video” falls, then rises.',
     ],
     groups: soundGroups(`
 回复 huífù, 恢复 huīfù

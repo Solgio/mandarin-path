@@ -112,7 +112,7 @@ export const ch79: Chapter = {
   dialogue: {
     title: 'In ten years',
     lines: [
-      { who: 'Teacher', t: '十 年 以后， 你 将来 的 生活 是 什么 样子？', en: 'In ten years, what will your life look like?' },
+      { who: 'Teacher', t: '你 将来 想 做 什么？', en: 'What do you want to do in the future?' },
       { who: 'Anna', t: '我 的 梦想 是 当 翻译， 去 很 多 国家。', en: 'My dream is to be a translator and go to many countries.' },
       { who: 'Teacher', t: '很 好。 可是 这 条 路 有 很 多 困难。', en: 'Very good. But there are many difficulties on this road.' },
       { who: 'Anna', t: '我 知道。 既然 选择 了， 我 就 不 会 放弃。', en: 'I know. Now that I have chosen it I will not give up.' },

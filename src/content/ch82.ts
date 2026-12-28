@@ -101,7 +101,7 @@ export const ch82: Chapter = {
 你 的 体温 很 正常。 | Your temperature is normal.
 爸爸 每 个 月 理发 一 次。 | Dad has a haircut once a month.
 我 偶尔 喝 一点儿 葡萄酒。 | I occasionally drink a little wine.
-这 是 很 平常 的 一 天。 | It was an ordinary day.
+这 是 很 平常 的 一 天。 | This is a very ordinary day.
 现在 去 太 迟 了。 | It is too late to go now.
 我 暂时 住 在 朋友 家。 | For the time being I am staying at a friend's.
 我 错过 了 最后 一 班 地铁。 | I missed the last underground.

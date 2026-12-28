@@ -85,7 +85,7 @@ export const ch62: Chapter = {
       pattern: 'person + 真厉害 / 真棒 · match, show + 很精彩',
       body: [
         '**厉害** and **棒** praise a person or a result: 你真**棒**！',
-        '**精彩** is only for something you watch or listen to.',
+        '**精彩** is for something you watch, listen to or read: a match, a show, a story.',
         'After a verb with 得, 厉害 means “badly, a lot”: 咳嗽得很**厉害**.',
       ],
       examples: sentences(`
@@ -102,7 +102,7 @@ export const ch62: Chapter = {
 女孩儿 们 在 操场 上 打 排球。 | The girls are playing volleyball on the sports ground.
 这个 球队 今年 很 强。 | This team is strong this year.
 你 真 厉害， 每 次 都 赢！ | You are awesome, you win every time!
-爸爸 是 足球 球迷。 | Dad is a football fan.
+爸爸 是 一 个 球迷。 | Dad is a sports fan.
 我们 队 有 十 一 个 队员。 | Our team has eleven players.
 队长 比赛 的 时候 受伤 了。 | The captain got injured during the match.
 她 的 努力 赢得 了 大家 的 尊重。 | Her hard work won everybody's respect.

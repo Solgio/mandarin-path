@@ -113,7 +113,7 @@ export const ch26: Chapter = {
       { who: 'Woman', t: '有， 走路 五 分钟， 很 方便。', en: 'Yes, five minutes on foot, very convenient.' },
       { who: 'Anna', t: '邻居 怎么样？ 晚上 安静 吗？', en: 'What are the neighbours like? Is it quiet at night?' },
       { who: 'Woman', t: '很 安静。 你 对 房子 满意 吗？', en: 'Very quiet. Are you satisfied with the flat?' },
-      { who: 'Anna', t: '满意， 但是 沙发 有点儿 旧。 我 明天 决定。', en: 'Yes, but the sofa is a bit old. I will decide tomorrow.' },
+      { who: 'Anna', t: '满意， 但是 沙发 有点儿 旧。 我 明天 再 决定。', en: 'Yes, but the sofa is a bit old. I will decide tomorrow.' },
     ],
     questions: [
       { q: 'What does Anna not like?', options: ['The sofa is old', 'The neighbours are noisy', 'There is no lift'] },

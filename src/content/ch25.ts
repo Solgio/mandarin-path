@@ -79,7 +79,7 @@ export const ch25: Chapter = {
 你 点 菜 吧， 我 都 喜欢。 | You order, I like everything.`),
       checks: [
         { id: 'dian-1', kind: 'judge', q: 'You are sitting in a restaurant. What does 我们点菜吧 mean?', en: '我们点菜吧。', options: ['Let us order.', 'Let us cook.', 'It is time to eat.'], why: '点 is the verb “to order” here.' },
-        { id: 'dian-2', kind: 'gap', q: '我们 ___ 了一条鱼、两个菜。', en: 'We ordered one fish and two vegetable dishes.', options: ['点', '动', '笑'], why: '点 is used for choosing from a menu.' },
+        { id: 'dian-2', kind: 'gap', q: '我们 ___ 了一条鱼、两个菜。', en: 'We ordered one fish and two other dishes.', options: ['点', '动', '笑'], why: '点 is used for choosing from a menu.' },
       ],
     },
     {

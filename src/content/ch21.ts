@@ -95,7 +95,7 @@ export const ch21: Chapter = {
       examples: sentences(`
 孩子 会 自己 穿 衣服 了。 | The child can get dressed alone now.`),
       checks: [
-        { id: 'ziji-1', kind: 'judge', q: 'Which sentence is correct?', en: 'I cook for myself. / I do the cooking myself.', options: ['我自己做饭。', '我做饭自己。', '自己我做饭。'], why: '自己 follows the person and comes before the verb.' },
+        { id: 'ziji-1', kind: 'judge', q: 'Which sentence is correct?', en: 'I do the cooking myself.', options: ['我自己做饭。', '我做饭自己。', '自己我做饭。'], why: '自己 follows the person and comes before the verb.' },
       ],
     },
   ],

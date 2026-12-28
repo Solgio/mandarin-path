@@ -100,15 +100,15 @@ export const ch77: Chapter = {
 读者 都 很 喜欢 她 的 小说。 | Readers love her novels.
 她 每 天 晚上 写 日记。 | She writes her diary every evening.
 这 首 歌 很 好听。 | This song is lovely.
-图书馆 的 书 很 丰富。 | The library has a rich collection of books.
+这 本 书 的 内容 很 丰富。 | This book is rich in content.
 请 详细 介绍 一下。 | Please tell us about it in detail.
 他 是 我 真正 的 朋友。 | He is a real friend of mine.
 这个 作品 去年 获奖 了。 | This work won a prize last year.
-她 获得 了 第 一 名， 奖 是 一 台 电脑。 | She came first, and the prize was a computer.
+她 的 作品 获得 了 一 个 奖。 | Her work won a prize.
 客厅 里 挂 着 一 幅 画。 | There is a painting in the living room.
 姐姐 的 专业 是 艺术。 | My sister's subject is art.
 进 门 以前 请 先 敲 门。 | Please knock before you come in.
-这 首 歌 感动 了 我 的 内心。 | This song touched my heart.`),
+她 笑 着， 但是 内心 很 难过。 | She is smiling, but inside she is sad.`),
   dialogue: {
     title: 'A good book',
     lines: [

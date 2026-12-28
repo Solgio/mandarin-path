@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { joined, tokens, wordByHanzi, type Chapter, type Word } from '../content'
+import { joined, tokens, wordByHanzi, wordIn, wordReadings, type Chapter, type Word } from '../content'
 import { stories } from '../content/stories'
 import { shuffle } from '../engine/exercises'
 import { countAnswers, recordStep } from '../engine/memory'
@@ -67,8 +67,9 @@ export function StoryPage({ chapter }: { chapter: Chapter }) {
                 <p lang="zh-CN" className="zh story-zh">
                   {line.t.split(' ').map((token, j) => {
                     const [h] = tokens(token)
-                    const word = h && wordByHanzi.get(h)
-                    if (!word) return token
+                    const listed = h && wordByHanzi.get(h)
+                    if (!listed) return token
+                    const word = wordIn(listed, wordReadings(line.t.split(' ').slice(j).join(' '))[0])
                     const [before, after] = token.split(h)
                     const place = `${i} ${j}`
                     return (

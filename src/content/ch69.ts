@@ -10,7 +10,7 @@ export const ch69: Chapter = {
   sounds: {
     title: 'yuàn, yuán, yuǎn',
     body: [
-      'The same syllable in three tones. **xuéyuàn** is the place, **xuéyuán** the person who studies there.',
+      'In the first row only the tones change. **xuéyuàn** is the place, **xuéyuán** the person who studies there.',
       'ü is hidden in all of them: say “i” and round your lips.',
     ],
     groups: soundGroups(`

@@ -49,7 +49,7 @@ export const ch38: Chapter = {
       pattern: '向 + direction + verb',
       body: [
         '**向** points an action in a direction, like 往: **向**东走, “go east”.',
-        '往 is only for movement. 向 also works for looking and speaking to: 他**向**我走过来.',
+        '往 is only for movement. 向 also works for looking and speaking to: 他**向**我笑, “he smiles at me”.',
       ],
       examples: sentences(`
 在 路口 向 左 走。 | Go left at the crossroads.

@@ -13,7 +13,7 @@ export default `
 ? Why did they take the stairs? | The lift was broken | The lift was too small | They like sport
 ? Why does the door not open? | It is the wrong floor | The door is broken | The neighbour locked it
 
-# c27 | 太 干净 了 | Too tidy
+# c27 | 太 干净 了 | Too clean
 星期天， 妈妈 让 李明 打扫 房间。 | On Sunday Mum tells Li Ming to clean his room.
 他 先 把 衣服 放 进 箱子 里， 然后 把 书 放 在 床 下面。 | First he puts his clothes into a suitcase, then he puts the books under the bed.
 桌子 上 的 东西， 他 都 放 进 了 一 个 大 包 里。 | Everything on the table he put into a big bag.
@@ -43,7 +43,7 @@ export default `
 # c29 | 重要 的 会议 | A very important meeting
 经理 给 大家 发 了 一 个 邮件。 | The manager sent everybody an e-mail.
 “明天 早上 八 点 开会。 会议 很 重要， 大家 必须 来。” | “Meeting tomorrow at eight. The meeting is important, everyone must come.”
-第 二 天， 同事 们 都 很 早 到 了 办公室。 | The next day the colleagues all came to the office early.
+第 二 天， 同事 们 都 很 早 就 到 了 办公室。 | The next day the colleagues all came to the office early.
 八 点 了， 经理 没 来。 九 点， 他 还是 没 来。 | It was eight, and the manager had not come. At nine he still had not.
 大家 有点儿 急： “怎么办？ 给 他 打电话 吧。” | Everyone is a bit worried: “What shall we do? Let's call him.”
 “喂， 经理， 我们 都 在 等 您 开会。” | “Hello, we are all waiting for you to start the meeting.”
@@ -181,8 +181,8 @@ export default `
 ? Where is the bike? | At the supermarket | At the bank | Downstairs
 
 # c39 | 山 上 的 老 奶奶 | The old woman on the mountain
-安娜 去 南方 旅游， 那里 有 一 个 山 很 有名。 | Anna goes travelling in the south, where there is a famous mountain.
-地图 上 说， 这 是 那个 地方 最 高 的 山。 | The map says that it is the highest mountain in that region.
+安娜 去 南方 旅游， 那里 的 山 很 有名。 | Anna goes travelling in the south, where the mountains are famous.
+地图 上 说， 她 前面 的 山 是 最 高 的。 | The map says that the mountain in front of her is the highest.
 安娜 早上 六 点 开始 爬， 爬 了 四 个 小时。 | Anna began climbing at six in the morning and climbed for four hours.
 在 山 上， 她 看见 了 大 海 和 河 上 的 小 船， 漂亮 极 了。 | On the mountain she saw the sea and small boats on the river, it was beautiful.
 一 位 八 十 岁 的 老 奶奶 在 山 上 卖 水。 | An eighty-year-old woman was selling water on the mountain.
@@ -240,8 +240,8 @@ export default `
 “爷爷 对 什么 感兴趣？” 妈妈 问。 | “What is Grandpa interested in?” asks Mum.
 “可能 是 关于 健康 的 网站。” 爸爸 说。 | “Perhaps a website about health,” says Dad.
 “可能 是 历史 故事。” 奶奶 说。 | “Perhaps history stories,” says Grandma.
-有 一 天， 妹妹 看见 了 一 个 新闻： “第 一 名 今年 七 十 五 岁！” | One day the sister saw a piece of news: “The champion is seventy-five years old!”
-这 是 一 个 有关 游戏 比赛 的 新闻， 照片 上 的 人 是 爷爷！ | It was news about a gaming contest, and the person in the photo was Grandpa!
+有 一 天， 妹妹 看见 了 一 条 新闻： “第 一 名 今年 七 十 五 岁！” | One day the sister saw a piece of news: “The champion is seventy-five years old!”
+这 是 一 条 有关 游戏 比赛 的 新闻， 照片 上 的 人 是 爷爷！ | It was news about a gaming contest, and the person in the photo was Grandpa!
 “爷爷， 您 能 教 我 吗？” 妹妹 问。 | “Grandpa, can you teach me?” asks the sister.
 “可以， 但是 你 要 先 写 完 作业。” | “Yes, but first you must finish your homework.”
 ? What does Dad think Grandpa is reading? | A website about health | History stories | The sports news
@@ -310,7 +310,7 @@ export default `
 大家 一边 想， 一边 聊。 | Everybody thinks and talks at the same time.
 “我 的 自行车！ 弟弟 每 天 骑。” 一 个 同学 说。 | “My bike! My little brother rides it every day,” says a classmate.
 安娜 想 了 想： “是 我 的 名字！” “对！” 老师 说。 | Anna thinks: “It is my name!” “Right!” says the teacher.
-“第 二 个： 什么 东西 越 洗 越 脏？” | “The second: what gets dirtier the more it washes?”
+“第 二 个： 什么 东西 越 洗 越 脏？” | “The second: what gets dirtier the more you wash with it?”
 没有 人 知道。 李明 去 洗手间 洗 手， 回来 说： “是 水！” | Nobody knows. Li Ming goes to the washroom to wash his hands, comes back and says: “It is water!”
 “非常 好！” 老师 说， “看来 洗手间 也 是 学习 的 好 地方。” | “Very good!” says the teacher. “It seems the washroom is a good place to study too.”
 ? What is the answer to the first riddle? | Your name | Your bike | Your phone

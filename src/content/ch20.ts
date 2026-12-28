@@ -125,7 +125,7 @@ export const ch20: Chapter = {
       { who: 'Anna', t: '我 正在 听 歌。', en: 'I am listening to songs.' },
       { who: 'Li Ming', t: '你 晚上 有 时间 吗？ 我们 去 电影院 吧。', en: 'Do you have time this evening? Let us go to the cinema.' },
       { who: 'Anna', t: '对不起， 晚上 我 有 事。 明天 可以 吗？', en: 'Sorry, I have something on this evening. Is tomorrow all right?' },
-      { who: 'Li Ming', t: '可以！ 我 开车 去 你 家， 七 点 到。', en: 'It is! I will drive to your home and arrive at seven.' },
+      { who: 'Li Ming', t: '可以！ 我 开车 去 你 家， 七 点 到。', en: 'Yes! I will drive to your home and arrive at seven.' },
       { who: 'Anna', t: '太 好 了， 明天 见！', en: 'Great, see you tomorrow!' },
     ],
     questions: [

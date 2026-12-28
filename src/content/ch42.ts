@@ -97,7 +97,7 @@ export const ch42: Chapter = {
 这 是 送 给 你 的 礼物。 | This is a present for you.
 你们 怎么 过节？ | How do you celebrate the festival?
 晚会 的 节目 很 好看。 | The acts at the party are good to watch.
-她 在 晚会 上 表演 跳舞。 | She performs a dance at the party.
+她 在 晚会 上 表演 了 一 个 节目。 | She performed an act at the party.
 欢迎 来 我 家 做客！ | You are welcome to visit us at home!
 家 里 来 客人 了。 | We have guests at home.
 工作日 我 很 忙， 周末 休息。 | I am busy on working days and rest at weekends.

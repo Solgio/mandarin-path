@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allWords, chapters, levels, tokens } from './index'
+import { allWords, chapters, levels, sentencePinyin, tokens } from './index'
 
 const flat = (p: string) => p.toLowerCase().replace(/[\s'’]/g, '')
 
@@ -15,6 +15,17 @@ describe('course content', () => {
       const listed = levels.filter((l) => l.number <= c.level).flatMap((l) => l.list[w.h] ?? [])
       if (w.extra) expect(listed, w.h).toEqual([])
       else expect(listed.map(flat), w.h).toContain(flat(w.p))
+    }
+  })
+
+  it('reads 过 and 得 as guò and děi only where they stand for those verbs', () => {
+    for (const t of ['过 马路 要 小心。', '爷爷 和 奶奶 过 得 很 幸福。', '我 的 童年 是 在 北方 过 的。', '登机 之前 要 过 安检。', '过 了 安检 之后， 他 坐 在 大厅 里。']) {
+      expect(sentencePinyin(t).split(' '), t).toContain('guò')
+    }
+    expect(sentencePinyin('你 感冒 了， 得 休息。')).toContain('děi')
+    expect(sentencePinyin('他 跑 得 很 快。')).not.toContain('děi')
+    for (const t of ['我 没 坐 过 飞机。', '医生 来 过 了。', '他 就是 我 说 过 的 那个 人。', '这 是 我 住 过 的 城市。']) {
+      expect(sentencePinyin(t).split(' '), t).toContain('guo')
     }
   })
 

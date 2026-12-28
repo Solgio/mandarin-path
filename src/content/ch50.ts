@@ -51,7 +51,7 @@ export const ch50: Chapter = {
       pattern: '既 + A + 又 + B',
       body: [
         '**既 … 又** joins two qualities of the same person or thing: 她**既**聪明**又**活泼.',
-        'Both should point the same way: two good ones or two bad ones.',
+        'The two usually point the same way, both good or both bad. Mixed feelings are possible too: 既高兴又难过, “both happy and sad”.',
         'With two negatives, use 也 for the second one: **既**不懒，**也**不笨.',
       ],
       examples: sentences(`

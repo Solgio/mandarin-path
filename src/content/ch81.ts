@@ -68,7 +68,7 @@ export const ch81: Chapter = {
       pattern: '所有 + 的 + noun + 都 · 一切 + 都 · 全都 + verb',
       body: [
         '**所有** always needs a noun: **所有**的人**都**来了.',
-        '**一切** can stand alone: **一切**都好. **全部** can follow the verb or the noun, **全都** stands before the verb.',
+        '**一切** can stand alone: **一切**都好. **全部** stands before a noun or before the verb, **全都** only before the verb.',
       ],
       examples: sentences(`
 所有 的 学生 都 通过 了 考试。 | All the students passed the exam.

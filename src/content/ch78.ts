@@ -95,7 +95,7 @@ export const ch78: Chapter = {
 今天 晚上 的 演出 几 点 开始？ | What time does tonight's performance start?
 她 是 一 位 优秀 的 演员。 | She is an outstanding actress.
 这 首 歌 是 谁 演唱 的？ | Who sings this song?
-这个 歌手 今年 很 流行。 | This singer is popular this year.
+大家 都 很 喜欢 这个 歌手。 | Everybody likes this singer a lot.
 院子 里 有 孩子 们 的 歌声。 | You can hear children singing in the yard.
 爷爷 最 爱 听 京剧。 | Grandpa loves Peking opera most of all.
 妈妈 每 天 晚上 看 电视剧。 | Mum watches TV series every evening.

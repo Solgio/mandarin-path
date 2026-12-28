@@ -117,7 +117,7 @@ export const ch85: Chapter = {
 他 有 许多 外国 朋友。 | He has many foreign friends.
 秋天， 叶子 落 在 院子 里。 | In autumn the leaves fall in the yard.
 学习 语言 是 一 个 很 长 的 过程。 | Learning a language is a long process.
-真 巧！ 我 也 是 今天 的 生日！ | What a coincidence! It is my birthday today too!
+真 巧！ 今天 也 是 我 的 生日！ | What a coincidence! It is my birthday today too!
 洗衣机 发出 奇怪 的 声音。 | The washing machine is making a strange noise.
 他 很 努力， 然而 没有 成功。 | He worked hard, however he did not succeed.
 爷爷 活 到 了 九 十 五 岁。 | Grandpa lived to be ninety-five.

@@ -96,9 +96,9 @@ export const ch86: Chapter = {
 祝 你 工作 顺利！ | I hope your work goes smoothly!
 祝贺 你 找 到 了 新 工作！ | Congratulations on your new job!
 过年 的 时候 孩子 们 能 得到 红包。 | At New Year children get red envelopes.
-这个 牌子 的 包 是 假 的。 | This brand bag is a fake.
+这个 牌子 的 包 是 假 的。 | The bag of this brand is a fake.
 真 可惜， 你 没 看 到 那 场 演出。 | What a pity that you missed that show.
-这里 的 小吃 又 多样 又 便宜。 | The street food here is varied and cheap.
+这个 城市 的 文化 丰富 多样。 | The culture of this city is rich and varied.
 爸爸 正在 院子 里 干活儿。 | Dad is working in the yard.
 弟弟 背 着 书包 去 上学。 | My little brother goes to school with his bag on his back.
 我 的 背包 太 重 了。 | My backpack is too heavy.
@@ -116,7 +116,7 @@ export const ch86: Chapter = {
       { who: 'Li Ming', t: '一共 多少 人？', en: 'How many people in all?' },
       { who: 'Wang Fang', t: '加上 亲戚， 估计 有 二 十 个。', en: 'With the relatives, I reckon about twenty.' },
       { who: 'Li Ming', t: '可惜 叔叔 在 国 外， 也许 赶 不 上 了。', en: 'A pity that uncle is abroad, perhaps he will not make it.' },
-      { who: 'Wang Fang', t: '他 刚 发 来 短信， 飞机 很 顺利， 五 点 就 到！', en: 'He has just sent a message, the flight went smoothly, he arrives at five!' },
+      { who: 'Wang Fang', t: '他 刚 发 来 短信， 路上 很 顺利， 五 点 就 到！', en: 'He has just sent a message, the journey is going smoothly, he arrives at five!' },
     ],
     questions: [
       { q: 'When is the dinner?', options: ['At six', 'At five', 'At eight'] },

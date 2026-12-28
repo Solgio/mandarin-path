@@ -66,7 +66,7 @@ export const ch67: Chapter = {
       pattern: 'A 离 B 有 + number + 公里 · 每小时 + number + 公里',
       body: [
         'Distance uses **离** and **有**: 我家**离**公司**有**五**公里**.',
-        'The noun **距离** goes with 和 … 的: 两个城市**的距离**.',
+        'The noun **距离** comes after 的: 两个城市**的距离**.',
         'Speed is given per hour: **每小时**三百公里.',
       ],
       examples: sentences(`

@@ -97,7 +97,7 @@ export default `
 妹妹 写 得 很 快， 比 同学 们 都 快。 | The sister writes fast, faster than all her classmates.
 回 到 家， 妈妈 问： “你 考 得 怎么样？” | At home Mum asks: “How did the exam go?”
 “很 好！ 我 只 错 了 一 个 题！” | “Great! I only got one question wrong!”
-“真 不错！ 一 个 考试 有 几 个 题？” | “Really good! How many questions were there?”
+“真 不错！ 这个 考试 有 几 个 题？” | “Really good! How many questions were there?”
 “两 个。” 妹妹 说。 | “Two,” says the sister.
 “但是 我 的 名字 写 对 了！” | “But I wrote my name correctly!”
 ? When was the exam? | On the first day of school | On the last day of school | On her birthday

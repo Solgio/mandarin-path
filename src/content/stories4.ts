@@ -73,7 +73,7 @@ export default `
 两 个 小时 以后， 冰箱 还是 不 冷。 | Two hours later the fridge was still not cold.
 冰激凌 快 坏 了， 我们 只好 把 它 吃 掉。 | The ice cream was going bad, so we had to eat it up.
 这 时候， 妹妹 看 着 冰箱 后面： “爸爸， 那 是 什么？” | Then my sister looked behind the fridge: “Dad, what is that?”
-冰箱 没 坏， 只是 没有 电。 | The fridge was not broken, it was just not plugged in.
+冰箱 没 坏， 只是 没有 电。 | The fridge was not broken, it just had no power.
 妹妹 说： “没关系， 我 喜欢 爸爸 修 冰箱！” | My sister said: “Never mind, I like it when Dad repairs the fridge!”
 ? What was wrong with the fridge? | It had no power | It was too old | It was too full
 ? What did the family have to eat? | Ice cream | Cake | Dumplings
@@ -95,7 +95,7 @@ export default `
 # c57 | 盐 还是 糖？ | Salt or sugar?
 妈妈 过生日， 妹妹 想 做 一 个 菜。 | It is Mum's birthday and my sister wants to cook a dish.
 她 从来 没 做 过 饭， 不过 很 有 自信。 | She has never cooked before but is confident.
-她 洗 了 西红柿， 放 了 油 和 鸡蛋。 | She added oil, tomatoes and eggs.
+她 洗 了 西红柿， 放 了 油 和 鸡蛋。 | She washed the tomatoes and put in oil and eggs.
 最后， 她 放 了 三 勺子 “盐”。 | Finally she put in three spoons of “salt”.
 爸爸 先 尝 了 一 口， 样子 很 奇怪。 | Dad tried it first and made a strange face.
 “怎么样？ 太 咸 了 吗？” 妹妹 问。 | “How is it? Too salty?” my sister asked.
@@ -124,7 +124,7 @@ export default `
 “线上 的 商品 质量 不 好。” 她 总是 这样 说。 | “The things online are not good quality,” she always says.
 有 一 天， 她 在 市场 逛 了 三 个 小时， 买 到 一 个 漂亮 的 杯子。 | One day she walked around the market for three hours and found a pretty cup.
 “只要 二 十 块！ 我 省 了 很 多 钱。” 她 很 骄傲。 | “Only twenty yuan! I saved a lot of money.” She was proud.
-妹妹 拿 出来 手机 查 了 一下： “妈妈， 网上 一样 的 杯子 只要 八 块。” | My sister took out her phone and looked: “Mum, the same cup is only eight yuan online.”
+妹妹 拿 出 手机 查 了 一下： “妈妈， 网上 一样 的 杯子 只要 八 块。” | My sister took out her phone and looked: “Mum, the same cup is only eight yuan online.”
 妈妈 不 说话 了。 | Mum said nothing.
 三 天 以后， 门口 竟然 有 五 个 快递。 | Three days later there were, surprisingly, five parcels at the door.
 “是 谁 买 的？” 爸爸 问。 妈妈 笑 着 说： “我 现在 是 会员 了。” | “Who bought these?” asked Dad. Mum smiled: “I am a member now.”
@@ -279,7 +279,7 @@ export default `
 期末 考试 的 时候， 最后 一 个 试题 让 大家 很 紧张。 | In the final exam the last question made everybody nervous.
 “打扫 我们 学院 的 阿姨 叫 什么 名字？” | “What is the name of the lady who cleans our college?”
 难道 这 是 开玩笑 吗？ 没有 人 知道 答案。 | Was this a joke? Nobody knew the answer.
-李明 什么 都 没 写， 很 失望 地 交 了 试题。 | Li Ming wrote nothing and handed in his paper, disappointed.
+李明 什么 都 没 写， 觉得 很 失望。 | Li Ming wrote nothing and was very disappointed.
 “这个 题 有 分数 吗？” 他 问 教授。 | “Does this question count?” he asked the professor.
 “当然 有。” 教授 说， “在 生活 里， 你们 会 遇到 很 多 人， 每 个 人 都 重要。” | “Of course,” said the professor. “In life you will meet many people, and every one of them matters.”
 第 二 天， 李明 向 阿姨 打招呼： “您 好， 请问 您 叫 什么 名字？” | The next day Li Ming greeted the lady: “Hello, may I ask your name?”
@@ -319,7 +319,7 @@ export default `
 “你 应该 做 广告。” 朋友 说。 “做 广告 太 贵 了。” | “You should advertise,” said a friend. “Advertising is too expensive.”
 他 降低 了 价格， 还 提供 免费 的 咖啡， 都 没有 用。 | He lowered his prices and even offered free coffee, nothing helped.
 有 一 天， 天气 很 热， 他 把 窗户 都 打开 了。 | One day it was hot and he opened all the windows.
-新鲜 面包 的 香 味 飞 到 了 街 上。 | The smell of fresh bread floated out into the street.
+街 上 都 是 新鲜 面包 的 香 味。 | The whole street smelled of fresh bread.
 路过 的 人 都 停 下来： “好 香 啊！ 这 是 哪 家 店？” | People passing by stopped: “That smells good! Which shop is this?”
 随着 顾客 的 增加， 他 的 店 成为 了 这 条 街 最 有名 的 店。 | As the customers grew in number, his shop became the most famous in the street.
 现在， 冬天 他 也 开 着 窗户。 | Now he keeps the windows open even in winter.
@@ -346,7 +346,7 @@ export default `
 妈妈 建议 去 海 边， 妹妹 支持 去 动物园， 爷爷 想 去 农村。 | Mum suggested the seaside, my sister was for the zoo, Grandpa wanted to go to the countryside.
 大家 都 反对 别人 的 意见， 谈 了 一 个 小时 也 没有 决定。 | They were all against each other's ideas and after an hour there was no decision.
 “我 来 判断 吧。” 奶奶 说。 | “Let me judge,” said Grandma.
-“我 小时候 住 的 村 在 海 边， 那里 有 牛、 有 羊、 有 鸡。” | “The village where I lived as a child is by the sea, and there are cows, sheep and chickens.”
+“我 小时候 住 的 地方 在 海 边， 那里 有 牛、 有 羊、 有 鸡。” | “The place where I lived as a child is by the sea, and there are cows, sheep and chickens.”
 海、 动物、 农村， 什么 都 有！ | Sea, animals and countryside, all in one!
 “这个 主意 太 棒 了！” 大家 都 同意 了。 | “What a great idea!” Everybody agreed.
 爸爸 总结： “以后 开会， 先 问 奶奶。” | Dad summed up: “Next time we have a meeting, we ask Grandma first.”
@@ -384,7 +384,7 @@ export default `
 奶奶 一生 都 在 农村， 从来 没 见 过 大 海。 | Grandma has spent all her life in the countryside and has never seen the sea.
 “实际上， 我 年轻 的 时候 有 一 个 梦想，” 她 说， “我 想 去 看 海。” | “Actually I had a dream when I was young,” she said. “I wanted to see the sea.”
 “为什么 没 去？” “那 时候 生活 很 困难， 后来 又 生 了 你 爸爸。” | “Why did you not go?” “Life was hard then, and later I had your dad.”
-李明 说： “既然 是 梦想， 就 不要 放弃！” | Li Ming said: “If it is a dream, do not give up on it!”
+李明 说： “既然 是 梦想， 就 不要 放弃！” | Li Ming said: “Since it is a dream, do not give up on it!”
 他 买 了 两 张 火车 票， 陪 奶奶 去 了 海 边。 | He bought two train tickets and went to the seaside with Grandma.
 奶奶 站 在 水 里， 很 久 没有 说话。 | Grandma stood in the water and said nothing for a long time.
 “您 有 什么 感受？” 李明 问。 | “How do you feel?” asked Li Ming.
@@ -413,7 +413,7 @@ export default `
 第 二 天， 妹妹 讲 了 一 个 笑话， 全都 笑 了。 | On the second day my sister told a joke and they all laughed.
 第 三 天， 盒子 里 忽然 有 手机 响。 | On the third day a phone suddenly rang in the box.
 爸爸 马上 站 起来： “可能 是 公司 的 事！” | Dad jumped up: “It may be about work!”
-“不管 是 什么 事， 规定 就 是 规定。” 奶奶 严格 地 说。 | “No matter what it is, a rule is a rule,” said Grandma strictly.
+“不管 是 什么 事， 规定 就 是 规定。” 奶奶 认真 地 说。 | “No matter what it is, a rule is a rule,” said Grandma seriously.
 爸爸 只好 坐 下。 一切 都 很 安静， 只有 妹妹 在 笑。 | Dad had to sit down. All was quiet, only my sister was laughing.
 ? What is the new rule? | No phones at meals | No jokes | No television
 ? Whose phone rang? | Dad's | Grandma's | My sister's
@@ -435,9 +435,9 @@ export default `
 # c83 | 爷爷 排队 | Grandpa in the queue
 爷爷 很 节约， 从来 不 浪费 任何 东西。 | Grandpa is thrifty and never wastes anything.
 星期 六 早晨， 他 看见 超市 门口 有 很 多 人 在 排队。 | On Saturday morning he saw a lot of people queueing outside the supermarket.
-“肯定 有 便宜 的 东西！” 爷爷 想， 于是 他 也 站 到 了 队 的 最后。 | “There must be something cheap!” thought Grandpa, and he joined the end of the queue.
+“肯定 有 便宜 的 东西！” 爷爷 想， 于是 他 也 站 到 了 最后。 | “There must be something cheap!” thought Grandpa, and he joined the end of the queue.
 他 算 了 算： 前面 共 有 四 十 个 人。 | He counted: there were forty people in front of him.
-他 等 了 整 整 一 个 小时， 终于 到 了 第 一 排。 | He waited for a whole hour and finally got to the front.
+他 等 了 整 整 一 个 小时， 终于 到 他 了。 | He waited for a whole hour and finally it was his turn.
 “您 好！ 您 的 自行车 在 哪儿？” 一 个 小伙子 问。 | “Hello! Where is your bike?” asked a young man.
 这 不 是 买 东西 的 队， 是 免费 修 自行车 的 队！ | It was not a queue for shopping, it was a queue for free bike repairs!
 “请 等 我 一下，” 爷爷 说， “我 回 家 一 趟！” | “Wait for me a moment,” said Grandpa, “I am just going home!”
@@ -464,7 +464,7 @@ export default `
 “三 十 年 以后， 我们 一起 来 打开 它！” | “In thirty years we will open it together!”
 三 十 年 过去 了， 爸爸 已经 是 中年 人。 他 带 我们 回 老家 找 盒子。 | Thirty years went by, and Dad was middle-aged. He took us back to look for the box.
 树 还 在， 然而 盒子 不见 了。 爸爸 本来 很 兴奋， 结果 很 失望。 | The tree was still there, however the box was gone. Dad had been excited, and now he was disappointed.
-这 时候， 后面 发出 一 个 声音： “你 在 找 这个 吗？” | At that moment a voice came from behind: “Are you looking for this?”
+这 时候， 后面 有 人 说： “你 在 找 这个 吗？” | At that moment somebody behind them said: “Are you looking for this?”
 原来 他 的 朋友 每 年 这 一 天 都 来 等 他！ | It turned out that his friend had come to wait for him on this day every year!
 盒子 里 只有 两 张 旧 照片 和 一 块 糖。 | In the box were only two old photos and a sweet.
 ? What did the boys do before the move? | They put a box in the earth | They planted a tree | They wrote a letter
@@ -490,7 +490,7 @@ export default `
 爸爸 说： “你 不必 看， 我 来 研究。” | Dad said: “You need not read it, I will study it.”
 他 坐 在 沙发 上， 进行 了 三 个 小时 的 研究。 | He sat on the sofa and studied it for three hours.
 “目前 我 基本上 明白 了。” 他 说， “关键 是……” | “At present I basically understand it,” he said. “The key is…”
-这 时候， 厨房 里 出现 了 洗衣机 的 声音。 | At that moment the sound of the washing machine came from the kitchen.
+这 时候， 厨房 里 的 洗衣机 响 起来 了。 | At that moment the washing machine in the kitchen started to make a noise.
 奶奶 走 出来： “我 已经 洗 好 了。 上面 写 着 开始， 我 就 开始 了。” | Grandma came out: “I have already done the washing. It said start, so I started.”
 有 时候， 最 简单 的 方法 最 有效。 | Sometimes the simplest method is the most effective.
 ? How long does Dad study the manual? | Three hours | Ten minutes | Three days
