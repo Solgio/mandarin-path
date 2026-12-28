@@ -4,11 +4,12 @@ import { chapters, joined, tokens, wordByHanzi } from '../content'
 import * as hsk1 from '../content/mock1'
 import * as hsk2 from '../content/mock2'
 import * as hsk3 from '../content/mock3'
+import * as hsk4 from '../content/mock4'
 import { makeExercise } from './exercises'
 import { candidates } from './ime'
 import { emptyProgress, recordStep } from './memory'
 import { mergeProgress } from './merge'
-import { bestMock, buildMock, characterLexicon, charSound, isRight, mockMistakes, mockScore, recordMock, type Question } from './mock'
+import { bestMock, buildMock, characterLexicon, charSound, countCharacters, ESSAY, isRight, markLimit, mockMistakes, mockScore, recordMock, type Question } from './mock'
 import { stripTones } from './pinyin'
 
 const right = (q: Question) => q.options.find((o) => o.right)!.label
@@ -56,6 +57,37 @@ describe('mock tests', () => {
     }
   })
 
+  it('level 4 uses only words of the course, and full rows', () => {
+    const known = new Set(chapters.flatMap((c) => c.words.map((w) => w.h)))
+    const banks: [string[][], number][] = [
+      [hsk4.short, 7], [hsk4.long, 7], [hsk4.talks, 7], [hsk4.pairs, 12], [hsk4.triples, 17], [hsk4.gaps, 6], [hsk4.gapTalks, 6],
+      [hsk4.texts, 7], [hsk4.textPairs, 12], [hsk4.textTriples, 17], [hsk4.clozes3, 5], [hsk4.clozes4, 6], [hsk4.prompts, 4], [hsk4.essays, 4],
+    ]
+    for (const [list, cells] of banks) for (const row of list) {
+      expect(row, row[0]).toHaveLength(cells)
+      const chinese = cells === 4 ? [row[0], row[2]] : row.slice(0, -1)
+      const used = chinese.flatMap((c) => c.split('/')).flatMap(tokens)
+      expect.soft(used.filter((w) => w !== '___' && !known.has(w)), row[0]).toEqual([])
+    }
+    for (const [word, , sample] of hsk4.prompts) expect(joined(sample)).toContain(joined(word))
+    for (const [, , sample] of hsk4.essays) expect(countCharacters(sample)).toBeGreaterThanOrEqual(ESSAY)
+    for (const [t, ...rest] of [...hsk4.clozes3, ...hsk4.clozes4]) expect(t.split('___')).toHaveLength(rest.length)
+  })
+
+  it('level 4 counts own marks for free writing, half of the section for the text', () => {
+    const test = buildMock(4, Math.random, true)
+    const answers = test.map((q) => (q.free ? q.reveal.hanzi : right(q)))
+    const marked = (mark: (q: Question) => number) => mockScore(4, test, answers, Object.fromEntries(test.map((q, i) => [i, mark(q)])))
+    expect(marked(() => 1)).toMatchObject({ total: 300, max: 300, full: true })
+    expect(marked((q) => (q.free?.min ? 1 : 0)).total).toBe(250)
+    expect(marked((q) => (q.free?.word ? 0.5 : 0)).total).toBe(225)
+    expect(mockScore(4, test, answers).total).toBe(200)
+    const [sentence, essay] = [test.find((q) => q.free?.word)!, test.find((q) => q.free?.min)!]
+    expect([undefined, '', 'abc', '我不知道。'].map((a) => markLimit(sentence, a))).toEqual([0, 0, 0, 0])
+    expect(['', '我很忙。', essay.reveal.hanzi].map((a) => markLimit(essay, a))).toEqual([0, 0.5, 1])
+    expect(test.filter((q) => q.p || q.ask?.p)).toEqual([])
+  })
+
   it('level 3 shows no pinyin and accepts every order that the course accepts', () => {
     const test = buildMock(3, Math.random, true)
     expect(test.filter((q) => q.p || q.ask?.p || (!q.write && q.options.some((o) => o.p)))).toEqual([])
@@ -76,19 +108,22 @@ describe('mock tests', () => {
     expect(shape(buildMock(3, Math.random, true))).toEqual({
       'listening 1': 10, 'listening 2': 10, 'listening 3': 10, 'reading 1': 10, 'reading 2': 10, 'reading 3': 10, 'writing 1': 5, 'writing 2': 5,
     })
+    expect(shape(buildMock(4, Math.random, true))).toEqual({
+      'listening 1': 14, 'listening 2': 18, 'reading 1': 10, 'reading 2': 15, 'reading 3': 7, 'writing 1': 5, 'writing 2': 1,
+    })
   })
 
-  it.each([1, 2, 3] as const)('level %i has one right answer each and no repeats, whatever the draw', (level) => {
+  it.each([1, 2, 3, 4] as const)('level %i has one right answer each and no repeats, whatever the draw', (level) => {
     for (let n = 0; n < 60; n++) {
       const test = buildMock(level, Math.random, true)
       for (const q of test) {
         const name = q.reveal.hanzi
-        if (!q.tiles && q.options.filter((o) => o.right).length !== 1) expect.fail(`right answers: ${name}`)
+        if (!q.tiles && !q.free && q.options.filter((o) => o.right).length !== 1) expect.fail(`right answers: ${name}`)
         if (new Set(q.options.map((o) => o.label)).size !== q.options.length) expect.fail(`same options: ${name}`)
         if (!!q.audio !== (q.section === 'listening')) expect.fail(`audio: ${name}`)
         if (q.key && !makeExercise(q.key, { progress: emptyProgress(), audio: true, random: Math.random })) expect.fail(`key: ${q.key}`)
       }
-      const seen = test.filter((q) => !q.ask || level < 3).map((q) => `${q.part > 0 && q.section === 'writing'} ${q.reveal.hanzi}`)
+      const seen = test.filter((q) => level < 3 || (level === 3 && !q.ask)).map((q) => `${q.part > 0 && q.section === 'writing'} ${q.reveal.hanzi}`)
       expect(seen.filter((x, i) => seen.indexOf(x) !== i)).toEqual([])
     }
   })
@@ -111,10 +146,10 @@ describe('mock tests', () => {
   })
 
   it('without audio leaves out listening, and does not save the result', () => {
-    for (const [level, count, max] of [[1, 20, 100], [2, 35, 200], [3, 40, 200]] as const) {
+    for (const [level, count, max] of [[1, 20, 100], [2, 35, 200], [3, 40, 200], [4, 38, 200]] as const) {
       const test = buildMock(level, Math.random, false)
       expect(test).toHaveLength(count)
-      const score = mockScore(level, test, test.map(right))
+      const score = mockScore(level, test, test.map((q) => (q.free ? q.reveal.hanzi : right(q))), Object.fromEntries(test.map((_, i) => [i, 1])))
       expect(score).toMatchObject({ total: max, max, passed: true, full: false })
       expect(bestMock(recordMock(emptyProgress(), level, score), level)).toBeUndefined()
     }

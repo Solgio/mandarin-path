@@ -2,6 +2,7 @@ import { allWords, chapters, joined, sentencePinyin, tokens, wordByHanzi, type W
 import * as hsk1 from '../content/mock1'
 import * as hsk2 from '../content/mock2'
 import * as hsk3 from '../content/mock3'
+import * as hsk4 from '../content/mock4'
 import { sentenceKey, shuffle } from './exercises'
 import { recordStep, type Outcome, type Progress, type Tag } from './memory'
 import { syllables } from './pinyin'
@@ -11,7 +12,7 @@ import { unlocked } from './session'
  * Practice exams that follow the official sample papers of the HSK in force since December 2026,
  * part by part. English descriptions stand in for the pictures.
  */
-export type MockLevel = 1 | 2 | 3
+export type MockLevel = 1 | 2 | 3 | 4
 export type Section = 'listening' | 'reading' | 'writing'
 
 export interface Question {
@@ -32,6 +33,10 @@ export interface Question {
   write?: boolean
   /** Words to put in order. Each option is then a right answer. */
   tiles?: string[]
+  /** Free writing, which the learner marks: the word to use, and the least number of characters. */
+  free?: { word?: string; min: number }
+  /** How much it counts within its section, 1 unless given. */
+  worth?: number
   options: { label: string; p?: string; zh?: boolean; right: boolean }[]
   reveal: { hanzi: string; p: string; en: string }
   /** The course item it tests, if there is one, so that a mistake can go to the notebook. */
@@ -54,6 +59,7 @@ export const EXAMS: Record<MockLevel, Exam> = {
   1: { minutes: 35, sections: { listening: 20, reading: 20 }, id: 'mock1' },
   2: { minutes: 55, sections: { listening: 25, reading: 25, writing: 10 }, id: 'mock2' },
   3: { minutes: 78, sections: { listening: 30, reading: 30, writing: 10 }, id: 'mock3' },
+  4: { minutes: 80, sections: { listening: 32, reading: 32, writing: 6 }, id: 'mock4' },
 }
 export const fullMarks = (level: MockLevel) => Object.keys(EXAMS[level].sections).length * 100
 
@@ -70,6 +76,7 @@ function deck<T>(list: readonly T[], random: () => number) {
 
 export function buildMock(level: MockLevel, random: () => number, audio: boolean): Question[] {
   if (level === 3) return assemble(paper3(random), audio)
+  if (level === 4) return assemble(paper4(random), audio)
   const bank = level === 1 ? hsk1 : hsk2
   // Some questions written for the test are also in a chapter; the same sentence must not come twice.
   const own = new Set([
@@ -172,23 +179,47 @@ function assemble(paper: Paper, audio: boolean): Question[] {
     .filter((q) => audio || q.section !== 'listening')
 }
 
-/** From HSK 3 on, the test shows no pinyin; it comes with the corrections at the end. */
-function paper3(random: () => number): Paper {
+/**
+ * Questions of HSK 3 and 4. From HSK 3 on, the test shows no pinyin; it comes with the corrections at the end.
+ * A row is a text, its questions with their answers, and the English.
+ */
+function kit(random: () => number) {
   const mixed = mixer(random)
   const options = (answers: Row) => mixed(answers, true).map(({ label, right }) => ({ label, right, zh: true }))
   const split = (t: string) => t.split('/').map((l) => l.trim())
   const shown = (lines: string[], en: string) => ({ hanzi: lines.map(joined).join(' '), p: lines.map(sentencePinyin).join(' — '), en })
   const draw = (list: Row[], n: number) => deck(list, random)(n)
-
-  const heard = (list: Row[], n: number): Draft[] => draw(list, n).map(([t, q, a, b, c, en]) => ({
-    audio: [...split(t).map(joined), `问：${joined(q)}`].join('\n'), options: options([a, b, c]), reveal: shown([...split(t), q], en), tag: 'listening',
+  /** The questions of a row, each with its answers. */
+  const parts = (row: Row, answers: number) => {
+    const cells = row.slice(1, -1)
+    return Array.from({ length: cells.length / (answers + 1) }, (_, i) => cells.slice(i * (answers + 1), (i + 1) * (answers + 1)))
+  }
+  const heard = (list: Row[], n: number, answers: number): Draft[] => draw(list, n).flatMap((row) => parts(row, answers).map(([q, ...rest]) => ({
+    audio: [...split(row[0]).map(joined), `问：${joined(q)}`].join('\n'), options: options(rest), reveal: shown([...split(row[0]), q], row.at(-1)!), tag: 'listening',
+  })))
+  const about = (list: Row[], n: number, answers: number): Draft[] => draw(list, n).flatMap((row) => parts(row, answers).map(([q, ...rest]) => ({
+    hanzi: joined(row[0]), ask: { label: joined(q) }, options: options(rest), reveal: shown([row[0]], row.at(-1)!), tag: 'meaning',
+  })))
+  const gap = (list: Row[], n: number): Draft[] => draw(list, n).map(([t, ...rest]) => ({
+    hanzi: split(t).map((l, i, all) => (all.length > 1 ? `${'AB'[i]}：` : '') + joined(l)).join('\n'), options: options(rest.slice(0, -1)),
+    reveal: shown(split(t.replace('___', rest[0])), rest.at(-1)!), tag: 'grammar',
   }))
-  const gap = (list: Row[], n: number): Draft[] => draw(list, n).map(([t, a, b, c, en]) => ({
-    hanzi: split(t).map((l, i, all) => (all.length > 1 ? `${'AB'[i]}：` : '') + joined(l)).join('\n'), options: options([a, b, c]), reveal: shown(split(t.replace('___', a)), en), tag: 'grammar',
-  }))
-  const about = (t: string, [q, a, b, c]: Row, en: string): Draft => ({
-    hanzi: joined(t), ask: { label: joined(q) }, options: options([a, b, c]), reveal: shown([t], en), tag: 'meaning',
+  /** A text with several numbered gaps, one question for each. */
+  const cloze = (list: Row[]): Draft[] => draw(list, 1).flatMap(([t, ...rest]) => {
+    const missing = rest.slice(0, -1)
+    let n = 0
+    const numbered = joined(t).replace(/___/g, () => `（${++n}）`)
+    const full = missing.reduce((text, part) => text.replace('___', part), t)
+    return missing.map((part, i) => ({
+      hanzi: numbered, text: `Which part belongs in gap ${i + 1}?`,
+      options: shuffle(missing, random).map((m) => ({ label: joined(m), zh: true, right: m === part })), reveal: shown([full], rest.at(-1)!), tag: 'meaning' as const,
+    }))
   })
+  return { mixed, options, shown, draw, heard, about, gap, cloze }
+}
+
+function paper3(random: () => number): Paper {
+  const { mixed, options, shown, draw, heard, about, gap } = kit(random)
   /** Sentences of the course in pieces. Their other right orders count as well. */
   const order = (n: number): Draft[] =>
     deck(chapters.flatMap((c, chapter) => (c.level === 3 ? c.sentences.map((s) => ({ s, chapter })) : [])), random)(Infinity)
@@ -203,21 +234,40 @@ function paper3(random: () => number): Paper {
     ['listening', 'Listen to the two people. Which sentence is right?', draw(hsk3.exchanges, 10).map(([a, b, ...answers]) => ({
       audio: `${joined(a)}\n${joined(b)}`, options: mixed(answers, false), reveal: shown([a, b], answers[0]), tag: 'listening',
     }))],
-    ['listening', 'Listen, then answer the question you hear at the end.', [...heard(hsk3.short, 5), ...heard(hsk3.long, 5)]],
-    ['listening', 'Listen to one person, then answer the question you hear at the end.', heard(hsk3.talks, 10)],
+    ['listening', 'Listen, then answer the question you hear at the end.', [...heard(hsk3.short, 5, 3), ...heard(hsk3.long, 5, 3)]],
+    ['listening', 'Listen to one person, then answer the question you hear at the end.', heard(hsk3.talks, 10, 3)],
     ['reading', 'Which reply fits?', draw(hsk3.replies, 10).map(([q, a, b, c, en]) => ({
       hanzi: joined(q), options: options([a, b, c]), reveal: shown([q, a], en), tag: 'meaning',
     }))],
     ['reading', 'Which word fits the gap?', [...gap(hsk3.gaps, 5), ...gap(hsk3.gapTalks, 5)]],
-    ['reading', 'Read the text and answer the question.', [
-      ...draw(hsk3.texts, 6).map(([t, q, a, b, c, en]) => about(t, [q, a, b, c], en)),
-      ...draw(hsk3.longTexts, 2).flatMap((r) => [about(r[0], r.slice(1, 5), r[9]), about(r[0], r.slice(5, 9), r[9])]),
-    ]],
+    ['reading', 'Read the text and answer the question.', [...about(hsk3.texts, 6, 3), ...about(hsk3.longTexts, 2, 3)]],
     ['writing', 'Write the missing character.', draw(hsk3.missing, 5).map(([t, char, en]) => ({
       hanzi: joined(t).replace(char, '（　）'), text: `The missing character is said ${charSound(t, char)}`, write: true,
       options: [{ label: char, zh: true, right: true }], reveal: shown([t], en), tag: 'character',
     }))],
     ['writing', 'Put all the words in order.', order(5)],
+  ]
+}
+
+/** How many characters the text at the end of HSK 4 needs. */
+export const ESSAY = 80
+
+function paper4(random: () => number): Paper {
+  const { shown, draw, heard, about, gap, cloze } = kit(random)
+  return [
+    ['listening', 'Listen to the two people, then answer the question you hear at the end.', [...heard(hsk4.short, 7, 4), ...heard(hsk4.long, 7, 4)]],
+    ['listening', 'Listen to one person, then answer the question you hear at the end.', [
+      ...heard(hsk4.talks, 5, 4), ...heard(hsk4.pairs, 5, 4), ...heard(hsk4.triples, 1, 4),
+    ]],
+    ['reading', 'Which word fits the gap?', [...gap(hsk4.gaps, 5), ...gap(hsk4.gapTalks, 5)]],
+    ['reading', 'Read the text and answer the question.', [...about(hsk4.texts, 8, 4), ...about(hsk4.textPairs, 2, 4), ...about(hsk4.textTriples, 1, 4)]],
+    ['reading', 'Some parts of the text are missing.', [...cloze(hsk4.clozes3), ...cloze(hsk4.clozes4)]],
+    ['writing', 'Write one sentence about the picture. Use the word.', draw(hsk4.prompts, 5).map(([word, picture, sample, en]) => ({
+      hanzi: joined(word), text: `Picture: ${picture}`, free: { word: joined(word), min: 0 }, options: [], reveal: shown([sample], en), tag: 'grammar',
+    }))],
+    ['writing', `Write a text of at least ${ESSAY} characters.`, draw(hsk4.essays, 1).map(([topic, english, sample, en]) => ({
+      hanzi: joined(topic), text: english, free: { min: ESSAY }, worth: 5, options: [], reveal: shown([sample], en), tag: 'grammar',
+    }))],
   ]
 }
 
@@ -246,12 +296,25 @@ export type Answers = (string | undefined)[]
 export const isRight = (q: Question, answer: string | undefined) =>
   answer !== undefined && !!q.options.find((o) => o.label === answer.trim())?.right
 
-export function mockScore(level: MockLevel, questions: Question[], answers: Answers) {
+/** What the learner thinks of their own writing, per question: 1 good, 0.5 with some mistakes, 0 wrong. */
+export type Marks = Record<number, number>
+
+export const countCharacters = (text: string) => text.match(/\p{Script=Han}/gu)?.length ?? 0
+
+/** The best mark a free answer can get: none without the given word, half when the text is too short. */
+export function markLimit({ free }: Question, answer: string | undefined) {
+  if (!free || !countCharacters(answer ?? '') || (free.word && !answer!.includes(free.word))) return 0
+  return countCharacters(answer!) < free.min ? 0.5 : 1
+}
+
+export function mockScore(level: MockLevel, questions: Question[], answers: Answers, marks: Marks = {}) {
+  const earned = (q: Question, i: number) => (q.free ? Math.min(marks[i] ?? 0, markLimit(q, answers[i])) : Number(isRight(q, answers[i])))
   const sections = (Object.keys(EXAMS[level].sections) as Section[])
     .filter((section) => questions.some((q) => q.section === section))
     .map((section) => {
-      const right = questions.filter((q, i) => q.section === section && isRight(q, answers[i])).length
-      return { section, points: Math.round((right * 100) / EXAMS[level].sections[section]!) }
+      const own = questions.flatMap((q, i) => (q.section === section ? [{ worth: q.worth ?? 1, earned: earned(q, i) }] : []))
+      const all = own.reduce((n, q) => n + q.worth, 0)
+      return { section, points: Math.round((own.reduce((n, q) => n + q.worth * q.earned, 0) * 100) / all) }
     })
   const total = sections.reduce((n, s) => n + s.points, 0)
   const max = sections.length * 100

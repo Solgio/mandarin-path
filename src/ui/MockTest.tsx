@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  bestMock, buildMock, characterLexicon, EXAMS, fullMarks, isRight, MOCK_PASS, mockMistakes, mockScore, recordMock,
-  type Answers, type MockLevel, type Question, type Section,
+  bestMock, buildMock, characterLexicon, countCharacters, EXAMS, fullMarks, isRight, markLimit, MOCK_PASS, mockMistakes, mockScore, recordMock,
+  type Answers, type Marks, type MockLevel, type Question, type Section,
 } from '../engine/mock'
+import { allWords } from '../content'
 import { applyCandidate, candidates, pending } from '../engine/ime'
 import { record } from '../engine/memory'
 import { stopSpeaking } from '../lib/speech'
@@ -18,23 +19,32 @@ export function MockTest({ level }: { level: MockLevel }) {
   const audio = useAudio().on
   const [test, setTest] = useState<Question[] | null>(null)
   const [answers, setAnswers] = useState<Answers | null>(null)
+  const [marks, setMarks] = useState<Marks | null>(null)
 
   function finish(given: Answers) {
     stopSpeaking()
+    setAnswers(given)
+    scrollTo(0, 0)
+    // Free writing has to be marked first.
+    if (!test!.some((q, i) => markLimit(q, given[i]) > 0)) complete(given, {})
+  }
+  function complete(given: Answers, own: Marks) {
     const now = Date.now()
     update((p) => recordMock(
       mockMistakes(test!, given, p).reduce((acc, o) => record(acc, o, now), p),
-      level, mockScore(level, test!, given)))
-    setAnswers(given)
+      level, mockScore(level, test!, given, own)))
+    setMarks(own)
     scrollTo(0, 0)
   }
   function start() {
     setAnswers(null)
+    setMarks(null)
     setTest(buildMock(level, Math.random, audio))
     scrollTo(0, 0)
   }
 
-  if (test && answers) return <Result level={level} test={test} answers={answers} onAgain={start} />
+  if (test && answers && marks) return <Result level={level} test={test} answers={answers} marks={marks} onAgain={start} />
+  if (test && answers) return <Marking test={test} answers={answers} onDone={(own) => complete(answers, own)} />
   if (test) return <Paper level={level} test={test} onFinish={finish} />
   return <Intro level={level} audio={audio} onStart={start} />
 }
@@ -55,8 +65,9 @@ function Intro({ level, audio, onStart }: { level: MockLevel; audio: boolean; on
           <li>You see the right answers only at the end.</li>
           <li>You cannot go back to an earlier question.</li>
           <li>Where the real test shows pictures, you get short descriptions in English.</li>
-          {level === 3 && <li>As in the real test, there is no pinyin.</li>}
+          {level >= 3 && <li>As in the real test, there is no pinyin.</li>}
           {level === 3 && <li>The last five questions differ from the real test: there you write your own sentence about a picture, here you put words in order, because the app cannot mark free sentences.</li>}
+          {level === 4 && <li>The app cannot mark what you write yourself. At the end you compare your five sentences and your text with samples and mark them. The text counts for half of the writing section.</li>}
         </ul>
         <p className="muted">It uses the words of all HSK {level} chapters, so it makes most sense after the last one. The questions change every time.</p>
         {best !== undefined && <p><strong>Your best result: {Math.round(best * max)} of {max}</strong></p>}
@@ -150,7 +161,7 @@ function Paper({ level, test, onFinish }: { level: MockLevel; test: Question[]; 
         )}
         {q.hanzi && (
           <div className="paper-zh">
-            <p className={q.ask ? 'paper-text' : 'prompt-zh long'}><Zh>{q.hanzi}</Zh></p>
+            <p className={q.ask || q.hanzi.length > 50 || q.free?.min ? 'paper-text' : 'prompt-zh long'}><Zh>{q.hanzi}</Zh></p>
             {q.p && <p><Pinyin p={q.p} /></p>}
           </div>
         )}
@@ -162,7 +173,7 @@ function Paper({ level, test, onFinish }: { level: MockLevel; test: Question[]; 
         )}
         {q.ask && <div className="paper-zh"><p className="prompt-text"><Zh>{q.ask.label}</Zh></p>{q.ask.p && <p className="small"><Pinyin p={q.ask.p} /></p>}</div>}
         {q.text && <p className="prompt-text">{q.text}</p>}
-        {q.write ? <WriteCharacter value={chosen ?? ''} onChange={(v) => setChosen(v || undefined)} onEnter={next} /> : q.tiles ? <Pieces tiles={q.tiles} onChange={setChosen} /> : (
+        {q.write ? <WriteCharacter value={chosen ?? ''} onChange={(v) => setChosen(v || undefined)} onEnter={next} /> : q.free ? <WriteFree value={chosen ?? ''} min={q.free.min} onChange={(v) => setChosen(v || undefined)} /> : q.tiles ? <Pieces tiles={q.tiles} onChange={setChosen} /> : (
         <div className={q.incomplete ? 'options short' : 'options'}>
           {q.options.map((o) => (
             <button key={o.label} type="button" className={`option ${chosen === o.label ? 'chosen' : ''}`} aria-pressed={chosen === o.label} onClick={() => setChosen(o.label)}>
@@ -171,8 +182,81 @@ function Paper({ level, test, onFinish }: { level: MockLevel; test: Question[]; 
           ))}
         </div>
         )}
-        <button type="button" className="button" disabled={!chosen || (q.write && !WRITTEN.test(chosen))} onClick={next}>{at + 1 === test.length ? 'Finish' : 'Next'}</button>
+        <button type="button" className="button" disabled={!chosen || (q.write && !WRITTEN.test(chosen)) || (!!q.free && (!countCharacters(chosen) || !!pending(chosen)))} onClick={next}>{at + 1 === test.length ? 'Finish' : 'Next'}</button>
         {!chosen && <button type="button" className="link" onClick={next}>Skip this question</button>}
+      </div>
+    </div>
+  )
+}
+
+const FREE_LEXICON = [...allWords, ...characterLexicon.filter((c) => !allWords.some((w) => w.h === c.h))]
+
+/** A field for sentences, with the app's own pinyin input at the end of the text. */
+function WriteFree({ value, min, onChange }: { value: string; min: number; onChange: (value: string) => void }) {
+  const input = useRef<HTMLTextAreaElement>(null)
+  const options = candidates(pending(value), FREE_LEXICON, 12)
+  function change(text: string, composing: boolean) {
+    // Space takes the first candidate, as on a Chinese keyboard. A real one handles this itself.
+    const typed = text.trimEnd()
+    const [best] = !composing && /[a-z']\s$/i.test(text) ? candidates(pending(typed), FREE_LEXICON, 1) : []
+    onChange(best ? applyCandidate(typed, best) : text)
+  }
+  const count = countCharacters(value)
+  return (
+    <div className="typing">
+      <textarea
+        ref={input} autoFocus rows={min ? 8 : 3} value={value} className="zh" lang="zh-CN" aria-label={min ? 'Your text' : 'Your sentence'} placeholder="Type pinyin, pick characters"
+        autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} onChange={(e) => change(e.target.value, (e.nativeEvent as InputEvent).isComposing)}
+      />
+      <div className="candidates">
+        {options.map((c) => (
+          // Keep the focus in the field, so the phone keyboard stays open.
+          <button key={c.h} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => { onChange(applyCandidate(value, c)); input.current?.focus() }}><Zh>{c.h}</Zh></button>
+        ))}
+        {['，', '。', '？'].map((mark) => (
+          <button key={mark} type="button" aria-label={`Add ${mark}`} onPointerDown={(e) => e.preventDefault()} onClick={() => { onChange(value + mark); input.current?.focus() }}>{mark}</button>
+        ))}
+      </div>
+      {min > 0 && <p className="muted small">{count} of {min} characters</p>}
+    </div>
+  )
+}
+
+const MARKS: [number, string][] = [[1, 'Good'], [0.5, 'Some mistakes'], [0, 'Wrong']]
+
+/** The learner compares their own writing with samples, because the app cannot judge it. */
+function Marking({ test, answers, onDone }: { test: Question[]; answers: Answers; onDone: (marks: Marks) => void }) {
+  const [marks, setMarks] = useState<Marks>({})
+  const written = test.flatMap((q, i) => (q.free ? [{ q, i, limit: markLimit(q, answers[i]) }] : []))
+  return (
+    <div className="session">
+      <div className="session-body">
+        <h1>Mark your writing</h1>
+        <p>There are many right answers, so yours need not match the sample. “Good” means that the grammar is right and the meaning is clear.</p>
+        {written.map(({ q, i, limit }) => (
+          <section key={i} className="card marking">
+            <p className="overline"><Zh>{q.hanzi!}</Zh></p>
+            <p className="muted small">{q.text}</p>
+            <p className="marking-own">{answers[i] ? <Zh>{answers[i]!}</Zh> : <span className="muted">No answer</span>}</p>
+            <details>
+              <summary>Sample answer</summary>
+              <p><Zh>{q.reveal.hanzi}</Zh></p>
+              <p className="small"><Pinyin p={q.reveal.p} /></p>
+              <p className="muted small">{q.reveal.en}</p>
+            </details>
+            {limit === 0 ? <p className="small">{answers[i] ? 'The given word is missing, so this counts as wrong.' : 'This counts as wrong.'}</p> : (
+              <>
+                {limit < 1 && <p className="small">It has {countCharacters(answers[i]!)} of {q.free!.min} characters, so it can get half of the points at most.</p>}
+                <div className="filters" role="group" aria-label="Your mark">
+                  {MARKS.filter(([mark]) => mark <= limit).map(([mark, name]) => (
+                    <button key={mark} type="button" aria-pressed={marks[i] === mark} onClick={() => setMarks((all) => ({ ...all, [i]: mark }))}>{name}</button>
+                  ))}
+                </div>
+              </>
+            )}
+          </section>
+        ))}
+        <button type="button" className="button" disabled={written.some(({ i, limit }) => limit > 0 && marks[i] === undefined)} onClick={() => onDone(marks)}>See the result</button>
       </div>
     </div>
   )
@@ -243,9 +327,9 @@ function IncompleteWord({ word, char, strokes: [from, to] }: NonNullable<Questio
   )
 }
 
-function Result({ level, test, answers, onAgain }: { level: MockLevel; test: Question[]; answers: Answers; onAgain: () => void }) {
-  const score = mockScore(level, test, answers)
-  const wrong = test.map((q, i) => ({ q, given: answers[i] })).filter(({ q, given }) => !isRight(q, given))
+function Result({ level, test, answers, marks, onAgain }: { level: MockLevel; test: Question[]; answers: Answers; marks: Marks; onAgain: () => void }) {
+  const score = mockScore(level, test, answers, marks)
+  const wrong = test.map((q, i) => ({ q, given: answers[i] })).filter(({ q, given }) => !q.free && !isRight(q, given))
   const [saved] = useState(() => mockMistakes(test, answers, getProgress()).length)
   return (
     <div className="session">
