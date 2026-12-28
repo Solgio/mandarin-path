@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { joined, sentencePinyin, type Sentence } from '../content'
+import { reportKey, toggleReport, type Report } from '../engine/memory'
 import { audioOn, speak, useHasVoice } from '../lib/speech'
-import { useProgress } from '../lib/store'
+import { update, useProgress } from '../lib/store'
 import { syllables } from '../engine/pinyin'
 import { Icon } from './icons'
 
@@ -39,6 +40,24 @@ export function PlayButton({ text, label }: { text: string; label?: string }) {
   )
 }
 
+/** Marks a text as wrong or odd, to check it later. All marks are listed on the Mistakes page. */
+export function ReportButton({ report, label = false }: { report: Omit<Report, 'at' | 'open'>; label?: boolean }) {
+  const marked = !!useProgress().reports[reportKey(report)]?.open
+  const toggle = () => update((p) => toggleReport(p, report, Date.now()))
+  if (label) {
+    return (
+      <button type="button" className="report" aria-pressed={marked} onClick={toggle}>
+        <Icon name="flag" size={16} />{marked ? 'Marked as wrong. Undo' : 'This looks wrong'}
+      </button>
+    )
+  }
+  return (
+    <button type="button" className="icon-button report-icon" aria-pressed={marked} title={marked ? 'Marked as wrong' : 'This looks wrong'} aria-label={`This looks wrong: ${report.zh}`} onClick={toggle}>
+      <Icon name="flag" size={16} />
+    </button>
+  )
+}
+
 /** Characters on practice-paper squares. */
 export const Grid = ({ hanzi }: { hanzi: string }) => (
   <div className="grid-row" lang="zh-CN">
@@ -54,6 +73,7 @@ export const Example = ({ s }: { s: Sentence }) => (
       <div><Pinyin p={sentencePinyin(s.t)} /></div>
       <div className="muted">{s.en}</div>
     </div>
+    <ReportButton report={{ zh: joined(s), p: sentencePinyin(s.t), en: s.en, about: 'Example sentence' }} />
   </li>
 )
 

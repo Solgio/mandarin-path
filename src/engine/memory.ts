@@ -41,6 +41,19 @@ export type Step = 'sounds' | 'words' | 'grammar' | 'listening' | 'speaking' | '
 export interface Settings {
   audio: 'auto' | 'on' | 'off'
   rate: number
+  /** The most exercises in one review. */
+  review: number
+}
+
+/** Something the learner marked as wrong or odd. The newest change counts, so that removing it also reaches other devices. */
+export interface Report {
+  at: number
+  open: boolean
+  zh: string
+  p: string
+  en: string
+  /** The exercise or the place it was seen in. */
+  about: string
 }
 
 export interface Progress {
@@ -53,6 +66,8 @@ export interface Progress {
   steps: Record<string, Partial<Record<Step, number>>>
   /** Answers per local day, e.g. "2026-01-31". */
   days: Record<string, number>
+  /** By the text that was marked. */
+  reports: Record<string, Report>
   settings: Settings
 }
 
@@ -68,7 +83,8 @@ export const emptyProgress = (): Progress => ({
   confusions: {},
   steps: {},
   days: {},
-  settings: { audio: 'auto', rate: 0.85 },
+  reports: {},
+  settings: { audio: 'auto', rate: 0.85, review: 15 },
 })
 
 export const dayKey = (time: number) => {
@@ -126,6 +142,17 @@ export function recordStep(p: Progress, chapter: string, step: Step, score: numb
   return { ...p, steps: { ...p.steps, [chapter]: { ...row, [step]: Math.max(row[step] ?? 0, score) } } }
 }
 
+export const reportKey = (r: Pick<Report, 'zh' | 'about'>) => r.zh || r.about
+
+/** Marks something as wrong, or takes the mark away again. */
+export function toggleReport(p: Progress, r: Omit<Report, 'at' | 'open'>, now: number): Progress {
+  const key = reportKey(r)
+  return { ...p, reports: { ...p.reports, [key]: { ...r, at: now, open: !p.reports[key]?.open } } }
+}
+
+export const openReports = (p: Progress) =>
+  Object.values(p.reports).filter((r) => r.open).sort((a, b) => b.at - a.at)
+
 export const passed = (p: Progress, chapter: string) => (p.steps[chapter]?.checkpoint ?? 0) >= PASS
 
 export const confusion = (p: Progress, a: string, b: string) =>
@@ -160,6 +187,7 @@ export function parseProgress(text: string): Progress | null {
     const isObject = (v: unknown) => typeof v === 'object' && v !== null && !Array.isArray(v)
     if (!isObject(data) || data.version !== 1 || !Array.isArray(data.mistakes)) return null
     if (![data.items, data.confusions, data.steps, data.days].every(isObject)) return null
+    if (data.reports !== undefined && !isObject(data.reports)) return null
     const base = emptyProgress()
     return { ...base, ...data, settings: { ...base.settings, ...data.settings } }
   } catch {

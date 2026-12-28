@@ -88,6 +88,17 @@ export function SettingsPage() {
       </div>
 
       <div className="side">
+        <section className="card">
+          <h2>Reviews</h2>
+          <label className="field">
+            Exercises in one review
+            <select value={settings.review} onChange={(e) => set({ review: Number(e.target.value) })}>
+              {[15, 30, 50].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+          <p className="muted small">After a review you can go straight on while exercises are still due.</p>
+        </section>
+
         <SyncCard />
 
         <section className="card">

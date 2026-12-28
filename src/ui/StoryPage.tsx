@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { joined, tokens, wordByHanzi, wordIn, wordReadings, type Chapter, type Word } from '../content'
+import { joined, sentencePinyin, tokens, wordByHanzi, wordIn, wordReadings, type Chapter, type Word } from '../content'
 import { stories } from '../content/stories'
 import { shuffle } from '../engine/exercises'
 import { countAnswers, recordStep } from '../engine/memory'
 import { update } from '../lib/store'
 import { Icon } from './icons'
-import { go, Pinyin, PlayButton, useAudio, Zh } from './parts'
+import { go, Pinyin, PlayButton, ReportButton, useAudio, Zh } from './parts'
 
 /** A short story made of taught words. Any word can be tapped; the questions come after reading. */
 export function StoryPage({ chapter }: { chapter: Chapter }) {
@@ -83,6 +83,7 @@ export function StoryPage({ chapter }: { chapter: Chapter }) {
                 </p>
                 {english && <p className="muted">{line.en}</p>}
               </div>
+              <ReportButton report={{ zh: joined(line), p: sentencePinyin(line.t), en: line.en, about: `Story “${story.title}”, line ${i + 1}` }} />
             </li>
           ))}
         </ol>

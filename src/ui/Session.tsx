@@ -1,13 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { grade, makeExercise, type Exercise } from '../engine/exercises'
 import { PASS, record, recordStep, type Outcome, type Step } from '../engine/memory'
-import { requeue } from '../engine/session'
+import { dueKeys, passLevel, requeue } from '../engine/session'
 import { getProgress, update } from '../lib/store'
 import { Answer } from './Answer'
 import { Icon } from './icons'
-import { go, Grid, Pinyin, PlayButton, useAudio, Zh } from './parts'
+import { go, Grid, Pinyin, PlayButton, ReportButton, useAudio, Zh } from './parts'
 import { DialoguePlayer } from './DialoguePlayer'
 import { TAGS } from './Mistakes'
+
+/** What the question was, for a list of marked texts that is read later. */
+const describe = (ex: Exercise) => [
+  ex.instruction, ex.hanzi, ex.text,
+  ex.kind === 'choice' && `Options: ${ex.options.map((o) => o.label + (o.right ? ' (right)' : '')).join(' / ')}`,
+  ex.why, `[${ex.key}]`,
+].filter(Boolean).join(' | ')
 
 interface Props {
   title: string
@@ -15,9 +22,13 @@ interface Props {
   queue: Exercise[]
   chapter?: string
   step?: Step
+  /** The next review, when this is one. */
+  more?: string
+  /** A test that skips this level when it is passed. Nothing is saved when it is not. */
+  skips?: number
 }
 
-export function Session({ title, back, queue: initial, chapter, step }: Props) {
+export function Session({ title, back, queue: initial, chapter, step, more, skips }: Props) {
   const audio = useAudio()
   const [queue, setQueue] = useState(initial)
   const [at, setAt] = useState(0)
@@ -25,6 +36,8 @@ export function Session({ title, back, queue: initial, chapter, step }: Props) {
   /** Whether each item was right the first time, which is what the score counts. */
   const [first, setFirst] = useState<Record<string, boolean>>({})
   const [missed, setMissed] = useState<Outcome[]>([])
+  /** Answers of a skip test, saved only when it is passed. */
+  const held = useRef<Outcome[]>([])
   const nextButton = useRef<HTMLButtonElement>(null)
   const ex: Exercise | undefined = queue[at]
 
@@ -42,12 +55,15 @@ export function Session({ title, back, queue: initial, chapter, step }: Props) {
   }, [result])
 
   const finish = useCallback((scores: Record<string, boolean>) => {
-    if (!chapter || !step) return
     const list = Object.values(scores)
     if (!list.length) return // everything was skipped
     const value = list.filter(Boolean).length / list.length
+    if (skips && value >= PASS) {
+      update((p) => passLevel(held.current.reduce((acc, o) => record(acc, o, Date.now()), p), skips, value))
+    }
+    if (!chapter || !step) return
     update((p) => recordStep(p, chapter, step, value))
-  }, [chapter, step])
+  }, [chapter, step, skips])
 
   function advance(scores = first) {
     setResult(null)
@@ -59,10 +75,11 @@ export function Session({ title, back, queue: initial, chapter, step }: Props) {
   function save(outcomes: Outcome[]) {
     const scores = { ...first }
     let nextQueue = queue
-    update((p) => outcomes.reduce((acc, o) => record(acc, o, Date.now()), p))
+    if (skips) held.current.push(...outcomes)
+    else update((p) => outcomes.reduce((acc, o) => record(acc, o, Date.now()), p))
     for (const o of outcomes) {
       if (!(o.key in scores)) scores[o.key] = o.ok
-      if (!o.ok && step !== 'checkpoint') {
+      if (!o.ok && step !== 'checkpoint' && !skips) {
         nextQueue = requeue(nextQueue, at, o.key, { progress: getProgress(), audio: audio.on, random: Math.random })
       }
     }
@@ -95,18 +112,20 @@ export function Session({ title, back, queue: initial, chapter, step }: Props) {
   if (!ex) {
     const checkpoint = step === 'checkpoint'
     const good = score >= PASS
+    const due = more ? dueKeys({ progress: getProgress(), audio: audio.on, random: Math.random }, Date.now()).length : 0
     return (
       <div className="session">
         <div className="session-body summary">
-          <h1>{checkpoint ? (good ? 'Checkpoint passed' : 'Not quite yet') : 'Session complete'}</h1>
+          <h1>{skips && good && answers.length ? `HSK ${skips} passed` : skips || (checkpoint && !good) ? 'Not quite yet' : checkpoint ? 'Checkpoint passed' : 'Session complete'}</h1>
           <p className="score">{answers.length ? `${Math.round(score * 100)}%` : 'Skipped'}</p>
           <p className="muted">
             {answers.filter(Boolean).length} of {answers.length} right the first time.
             {checkpoint && !good && ` You need ${PASS * 100}% to open the next chapter.`}
+            {skips && (good && answers.length ? ' Its chapters now count as passed, and the next level is open.' : ` You need ${PASS * 100}%. Nothing was saved, so your course is as it was.`)}
           </p>
           {missed.length > 0 && (
             <>
-              <h2>These will come back</h2>
+              <h2>{skips && !good ? 'What you missed' : 'These will come back'}</h2>
               <ul className="plain mistake-list">
                 {missed.map((m) => {
                   const e = makeExercise(m.key, { progress: getProgress(), audio: true, random: Math.random })
@@ -124,7 +143,8 @@ export function Session({ title, back, queue: initial, chapter, step }: Props) {
               </ul>
             </>
           )}
-          <button type="button" className="button" autoFocus onClick={() => go(back)}>Continue</button>
+          {due > 0 && <button type="button" className="button" autoFocus onClick={() => go(more!)}>Review more ({due} due)</button>}
+          <button type="button" className={due > 0 ? 'button quiet' : 'button'} autoFocus={due === 0} onClick={() => go(back)}>Continue</button>
         </div>
       </div>
     )
@@ -160,7 +180,7 @@ export function Session({ title, back, queue: initial, chapter, step }: Props) {
             {ex.text && <p className="prompt-text">{ex.text}</p>}
           </>
         )}
-        <Answer ex={ex} result={result} onSubmit={submit} onDone={(outcomes) => advance(save(outcomes))} onSkip={() => advance()} />
+        <Answer ex={ex} result={result} onSubmit={submit} onDone={(outcomes) => advance(save(outcomes))} onSkip={() => advance()} level={skips} />
       </div>
 
       {result && (
@@ -175,6 +195,7 @@ export function Session({ title, back, queue: initial, chapter, step }: Props) {
               </p>
             )}
             {ex.why && <p>{ex.why}</p>}
+            <ReportButton label report={{ zh: ex.reveal.hanzi ?? '', p: ex.reveal.p ?? '', en: ex.reveal.en, about: describe(ex) }} />
           </div>
           <button ref={nextButton} type="button" className="button" onClick={() => advance()}>Next</button>
         </footer>

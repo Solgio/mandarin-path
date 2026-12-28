@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { mergeProgress, sameProgress } from './merge'
-import { DAY, emptyProgress, record, recordStep, type Progress } from './memory'
+import { DAY, emptyProgress, openReports, record, recordStep, toggleReport, type Progress } from './memory'
 
 const T = new Date(2026, 0, 10, 12).getTime()
 const answer = (p: Progress, key: string, ok: boolean, at: number) =>
@@ -36,8 +36,17 @@ describe('merging two devices', () => {
     expect(mergeProgress(phone, phone).days).toEqual(phone.days)
   })
 
+  it('takes over marked texts, and their removal', () => {
+    const text = { zh: '我很忙。', p: 'wǒ hěn máng', en: 'I am busy.', about: '' }
+    const marked = toggleReport(base, text, T)
+    expect(openReports(mergeProgress(base, marked))).toHaveLength(1)
+    const removed = toggleReport(marked, text, T + 1)
+    expect(openReports(mergeProgress(marked, removed))).toEqual([])
+    expect(openReports(mergeProgress(removed, marked))).toEqual([])
+  })
+
   it('leaves settings alone and does not compare them', () => {
-    const quiet = { ...laptop, settings: { audio: 'off' as const, rate: 1 } }
+    const quiet = { ...laptop, settings: { audio: 'off' as const, rate: 1, review: 15 } }
     expect(mergeProgress(quiet, phone).settings).toEqual(quiet.settings)
     expect(sameProgress(quiet, laptop)).toBe(true)
     expect(sameProgress(phone, laptop)).toBe(false)

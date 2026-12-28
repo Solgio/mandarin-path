@@ -49,6 +49,11 @@ export function mergeProgress(mine: Progress, theirs: Progress, base?: Progress)
     confusions[word] = mergeCounts(mine.confusions[word] ?? {}, theirs.confusions[word] ?? {}, base?.confusions[word], !!base)
   }
 
+  const reports = { ...theirs.reports }
+  for (const [key, report] of Object.entries(mine.reports)) {
+    if (!reports[key] || report.at >= reports[key].at) reports[key] = report
+  }
+
   return {
     ...theirs,
     ...mine,
@@ -56,6 +61,7 @@ export function mergeProgress(mine: Progress, theirs: Progress, base?: Progress)
     mistakes: [...mistakes.values()].sort((a, b) => a.at - b.at).slice(-MAX_MISTAKES),
     steps,
     confusions,
+    reports,
     days: mergeCounts(mine.days, theirs.days, base?.days, !!base),
   }
 }

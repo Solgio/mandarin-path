@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
-import { chapterIndex, chapters } from '../content'
+import { chapterIndex, chapters, levels } from '../content'
 import type { Context } from '../engine/exercises'
 import { dayKey, streak, type Step, type Tag } from '../engine/memory'
-import { buildRepair, buildReview, buildStep, currentLevel, openMistakes, unlocked } from '../engine/session'
+import { buildRepair, buildReview, buildSkipTest, buildStep, currentLevel, openMistakes, unlocked } from '../engine/session'
 import { getProgress, useProgress } from '../lib/store'
 import { useSync } from '../lib/sync'
 import { needsAttention } from './Sync'
@@ -75,7 +75,8 @@ function SessionRoute({ route }: { route: string[] }) {
   const [kind, a, b] = route
   const session = useMemo(() => {
     const ctx: Context = { progress: getProgress(), audio, random: Math.random }
-    if (kind === 'review') return { title: 'Review', back: '/', queue: buildReview(ctx, Date.now()) }
+    if (kind === 'review') return { title: 'Review', back: '/', queue: buildReview(ctx, Date.now()), more: `/review/${(Number(a) || 1) + 1}` }
+    if (kind === 'skip') return { title: `HSK ${a} test`, back: '/', queue: buildSkipTest(Number(a), ctx), skips: Number(a) }
     if (kind === 'repair') return { title: 'Fix mistakes', back: '/mistakes', queue: buildRepair(ctx, a as Tag | undefined) }
     const chapter = chapters[chapterIndex(a)]
     return { title: chapter.title, back: `/chapter/${a}`, queue: buildStep(chapter, b as Step, ctx) }
@@ -95,7 +96,7 @@ export function App() {
   const [page, id, step] = route
   const open = chapterIndex(id) >= 0 && unlocked(progress, chapterIndex(id))
 
-  if (page === 'review' || page === 'repair' || (page === 'practice' && open && STEPS.includes(step))) {
+  if (page === 'review' || page === 'repair' || (page === 'skip' && levels.some((l) => String(l.number) === id)) || (page === 'practice' && open && STEPS.includes(step))) {
     return <SessionRoute key={route.join('/')} route={route} />
   }
   if (page === 'practice' && open && step === 'story') return <StoryPage key={id} chapter={chapters[chapterIndex(id)]} />

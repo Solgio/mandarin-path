@@ -50,6 +50,11 @@ function LevelStop({ level, startOpen }: { level: Level; startOpen: boolean }) {
       </button>
       {open && (
         <>
+          {state !== 'done' && (
+            <p className="small skip-level">
+              Know HSK {level.number} already? <a href={`#/skip/${level.number}`}>Take a test to skip it</a>
+            </p>
+          )}
           <ol className="sections">
             {own.map((c, i) => <Section key={c.id} chapter={c} number={i + 1} />)}
             {level.number in EXAMS && <MockStop level={level.number as MockLevel} />}

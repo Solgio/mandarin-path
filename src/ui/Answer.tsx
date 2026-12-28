@@ -16,13 +16,15 @@ interface Props {
   /** For exercises that judge themselves, and move on without feedback. */
   onDone: (outcomes: Outcome[]) => void
   onSkip: () => void
+  /** The level of a test that skips chapters: its words can be typed although they were not taught. */
+  level?: number
 }
 
-export function Answer({ ex, result, onSubmit, onDone, onSkip }: Props) {
+export function Answer({ ex, result, onSubmit, onDone, onSkip, level }: Props) {
   switch (ex.kind) {
     case 'intro': return <button type="button" className="button wide" autoFocus onClick={onSkip}>Got it</button>
     case 'choice': return <Choice ex={ex} result={result} onSubmit={onSubmit} />
-    case 'type': return <Typing ex={ex} result={result} onSubmit={onSubmit} />
+    case 'type': return <Typing ex={ex} result={result} onSubmit={onSubmit} level={level} />
     case 'order': return <Order ex={ex} result={result} onSubmit={onSubmit} />
     case 'match': return <Match pairs={ex.pairs} onDone={onDone} />
     case 'speak': return <Speak ex={ex} onDone={onDone} onSkip={onSkip} />
@@ -59,10 +61,10 @@ function Choice({ ex, result, onSubmit }: Graded<'choice'>) {
   )
 }
 
-function Typing({ ex, result, onSubmit }: Graded<'type'>) {
+function Typing({ ex, result, onSubmit, level }: Graded<'type'> & { level?: number }) {
   const [text, setText] = useState('')
   const input = useRef<HTMLInputElement>(null)
-  const lexicon = useMemo(() => taughtWords(getProgress()), [])
+  const lexicon = useMemo(() => taughtWords(getProgress(), level), [level])
   const wantsHanzi = ex.want !== 'pinyin'
   const usesTones = /[0-5āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(text)
   const options = wantsHanzi && !usesTones ? candidates(pending(text), lexicon) : []

@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { allWords, chapters, wordByHanzi } from '../content'
 import { canPractise, distractors, grade, makeExercise, type Context } from './exercises'
 import { applyCandidate, candidates, pending } from './ime'
-import { DAY, emptyProgress, parseProgress, record, recordStep, streak, type Outcome, type Step } from './memory'
+import { DAY, emptyProgress, openReports, parseProgress, passed, record, recordStep, streak, toggleReport, type Outcome, type Step } from './memory'
 import { comparePinyin, normalizePinyin, syllables } from './pinyin'
-import { buildRepair, buildReview, buildStep, currentLevel, dueKeys, openMistakes, requeue, unlocked } from './session'
+import { buildRepair, buildReview, buildSkipTest, buildStep, currentLevel, dueKeys, openMistakes, passLevel, requeue, taughtWords, unlocked } from './session'
 
 const NOW = new Date(2026, 0, 15, 12).getTime()
 function rng(seed = 1) {
@@ -79,6 +79,21 @@ describe('memory', () => {
     let p = record(emptyProgress(), outcome('w|忙|read', true), NOW)
     p = record(p, outcome('w|忙|read', true), NOW + 1000)
     expect(p.items['w|忙|read'].ivl).toBe(1)
+  })
+
+  it('marks a text as wrong, and takes the mark away again', () => {
+    const text = { zh: '我很忙。', p: 'wǒ hěn máng', en: 'I am busy.', about: 'Example sentence' }
+    const marked = toggleReport(emptyProgress(), text, NOW)
+    expect(openReports(marked)).toEqual([{ ...text, at: NOW, open: true }])
+    expect(openReports(toggleReport(marked, text, NOW + 1))).toEqual([])
+  })
+
+  it('reads progress saved before reports and review length existed', () => {
+    const old: Record<string, unknown> = { ...emptyProgress(), settings: { audio: 'on', rate: 1 } }
+    delete old.reports
+    const p = parseProgress(JSON.stringify(old))!
+    expect(p.reports).toEqual({})
+    expect(p.settings).toEqual({ audio: 'on', rate: 1, review: 15 })
   })
 
   it('counts the streak and rejects foreign files', () => {
@@ -263,6 +278,35 @@ describe('sessions', () => {
       const meanings = match.kind === 'match' ? match.pairs.map((w) => w.en) : []
       expect(new Set(meanings).size).toBe(meanings.length)
     }
+  })
+
+  it('makes reviews as long as the settings say', () => {
+    let p = emptyProgress()
+    for (const w of allWords.slice(0, 60)) p = record(p, outcome(`w|${w.h}|read`, true), NOW)
+    const size = (review: number) => buildReview(context({ ...p, settings: { ...p.settings, review } }), NOW + 2 * DAY).length
+    expect([15, 30, 50].map(size)).toEqual([15, 30, 50])
+  })
+
+  it('asks about a whole level in a skip test, with and without audio', () => {
+    for (const level of [1, 2, 3, 4]) for (const audio of [true, false]) for (const seed of [1, 2, 3]) {
+      const test = buildSkipTest(level, context(emptyProgress(), audio, seed))
+      expect(test, `HSK ${level} ${audio}`).toHaveLength(30)
+      expect(new Set(test.map((e) => e.key)).size).toBe(30)
+      if (!audio) expect(test.some((e) => e.audio)).toBe(false)
+      const own = chapters.filter((c) => c.level === level)
+      const asked = own.filter((c) => test.some((e) => c.words.some((w) => e.key.startsWith(`w|${w.h}|`))))
+      expect(asked.length).toBeGreaterThanOrEqual(Math.min(own.length, 14) - 2)
+      const known = new Set(taughtWords(emptyProgress(), level).map((w) => w.h))
+      expect(own.every((c) => c.words.every((w) => known.has(w.h)))).toBe(true)
+    }
+  })
+
+  it('counts a skipped level and those before it as passed, and keeps better scores', () => {
+    const p = passLevel(recordStep(emptyProgress(), 'c1', 'checkpoint', 1), 2, 0.85)
+    expect(chapters.filter((c) => passed(p, c.id)).every((c) => c.level <= 2)).toBe(true)
+    expect(currentLevel(p)).toBe(3)
+    expect(p.steps.c1.checkpoint).toBe(1)
+    expect(p.steps.c2.checkpoint).toBe(0.85)
   })
 
   it('unlocks the next chapter at 80%', () => {

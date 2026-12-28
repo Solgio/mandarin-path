@@ -4,6 +4,7 @@ import { weakSpots, type Tag } from '../engine/memory'
 import { openMistakes } from '../engine/session'
 import { useProgress } from '../lib/store'
 import { go, Pinyin, PlayButton, Zh } from './parts'
+import { Reports } from './Reports'
 
 export const TAGS: Record<Tag, { name: string; tip: string }> = {
   tone: { name: 'Tones', tip: 'Say the word aloud before you type it. The Tones page shows the shape of your own voice.' },
@@ -41,6 +42,7 @@ export function Mistakes() {
         <header className="page-head"><h1>Mistakes</h1></header>
         <p>Nothing here yet. Every wrong answer is saved on this page and returns in later exercises until you get it right twice.</p>
         <a className="button" href="#/">Go to the course</a>
+        <Reports />
       </>
     )
   }
@@ -96,6 +98,7 @@ export function Mistakes() {
           })}
         </ul>
       </section>
+      <Reports />
     </>
   )
 }

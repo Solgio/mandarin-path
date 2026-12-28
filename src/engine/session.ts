@@ -2,12 +2,12 @@ import { chapterIndex, chapters, levels, type Chapter } from '../content'
 import {
   canPractise, introExercise, makeExercise, matchExercise, sentenceKey, shuffle, singleTone, type Context, type Exercise,
 } from './exercises'
-import { DAY, passed, weakSpots, type Progress, type Step, type Tag } from './memory'
+import { DAY, passed, recordStep, weakSpots, type Progress, type Step, type Tag } from './memory'
 
-const REVIEW_SIZE = 15
+const REPAIR_SIZE = 15
 const NEW_WORDS = 5
 const REPAIRS = 3
-/** A hard session may grow up to this length; what is left over returns in the review. */
+/** A hard session may grow up to this length, or a bit more for a long review; what is left over returns in the review. */
 const MAX_SESSION = 30
 
 /** The kind of mistake each exercise is good at repairing. */
@@ -59,13 +59,13 @@ export function dueKeys(ctx: Context, now: number) {
 }
 
 export const buildReview = (ctx: Context, now: number) =>
-  make(shuffle(dueKeys(ctx, now).slice(0, REVIEW_SIZE), ctx.random), ctx)
+  make(shuffle(dueKeys(ctx, now).slice(0, ctx.progress.settings.review), ctx.random), ctx)
 
 /** Practice on open mistakes, optionally on one kind only. */
 export function buildRepair(ctx: Context, tag?: Tag) {
   const recent = new Set(ctx.progress.mistakes.filter((m) => m.tag === tag).map((m) => m.key))
   const keys = openMistakes(ctx.progress).filter((k) => !tag || recent.has(k))
-  return make(keys, ctx).slice(0, REVIEW_SIZE)
+  return make(keys, ctx).slice(0, REPAIR_SIZE)
 }
 
 /** The words to practise next: unseen ones first, then the least familiar. */
@@ -135,6 +135,33 @@ export function buildStep(chapter: Chapter, step: Step, ctx: Context): Exercise[
   return weaveRepairs(out, ctx)
 }
 
+/** Questions from all chapters of a level, for somebody who knows it already. */
+export function buildSkipTest(level: number, ctx: Context): Exercise[] {
+  const own = shuffle(chapters.filter((c) => c.level === level), ctx.random)
+  const skills = ctx.audio ? ['read', 'listen', 'pinyin', 'recall'] : ['read', 'pinyin', 'recall']
+  // Goes round the chapters, so that every part of the level is asked about.
+  const each = (n: number, pick: (c: Chapter, i: number) => string[], from = 0) => {
+    const keys = new Set<string>()
+    for (let i = 0; keys.size < n && i < n * 10; i++) {
+      const [key] = shuffle(pick(own[(from + i) % own.length], keys.size), ctx.random).filter((k) => !keys.has(k))
+      if (key) keys.add(key)
+    }
+    return [...keys]
+  }
+  const sentences = (skill: string) => (c: Chapter) =>
+    c.sentences.filter((s) => s.t.split(' ').length >= 3).map((s) => sentenceKey(s, skill))
+  return shuffle(make([
+    ...each(16, (c, i) => c.words.map((w) => `w|${w.h}|${skills[i % skills.length]}`).filter((k) => canPractise(k, ctx.audio))),
+    ...each(7, (c) => c.grammar.flatMap((g) => g.checks.map((k) => `g|${k.id}`)), 5),
+    ...each(4, sentences('build'), 2),
+    ...each(3, sentences(ctx.audio ? 'listen' : 'write'), 7),
+  ], ctx), ctx.random)
+}
+
+/** Counts all chapters up to the end of a level as passed. */
+export const passLevel = (p: Progress, level: number, score: number) =>
+  chapters.filter((c) => c.level <= level && !passed(p, c.id)).reduce((acc, c) => recordStep(acc, c.id, 'checkpoint', score), p)
+
 /** Slips a few open mistakes, from any chapter, in between the exercises of a session. */
 function weaveRepairs(session: Exercise[], ctx: Context): Exercise[] {
   const planned = new Set(session.map((e) => e.key))
@@ -150,7 +177,7 @@ function weaveRepairs(session: Exercise[], ctx: Context): Exercise[] {
 
 /** Brings a missed exercise back a few questions later, at most twice. */
 export function requeue(queue: Exercise[], at: number, key: string, ctx: Context): Exercise[] {
-  if (queue.length >= MAX_SESSION || queue.filter((e) => e.key === key).length > 2) return queue
+  if (queue.length >= Math.max(MAX_SESSION, ctx.progress.settings.review + REPAIR_SIZE) || queue.filter((e) => e.key === key).length > 2) return queue
   const again = makeExercise(key, ctx)
   if (!again) return queue
   const out = [...queue]
@@ -158,9 +185,9 @@ export function requeue(queue: Exercise[], at: number, key: string, ctx: Context
   return out
 }
 
-/** Chapters whose words the learner may use, for the built-in character input. */
-export const taughtWords = (p: Progress) => {
-  const last = chapters.findLastIndex((c, i) => unlocked(p, i) || !!p.steps[c.id])
+/** Chapters whose words the learner may use, for the built-in character input. A test of a level needs all words up to there. */
+export const taughtWords = (p: Progress, level = 0) => {
+  const last = chapters.findLastIndex((c, i) => c.level <= level || unlocked(p, i) || !!p.steps[c.id])
   return chapters.slice(0, last + 1).flatMap((c) => c.words)
 }
 
