@@ -36,7 +36,7 @@ export interface Outcome {
   note?: string
 }
 
-export type Step = 'sounds' | 'words' | 'grammar' | 'listening' | 'speaking' | 'writing' | 'checkpoint'
+export type Step = 'sounds' | 'words' | 'grammar' | 'listening' | 'speaking' | 'writing' | 'story' | 'checkpoint'
 
 export interface Settings {
   audio: 'auto' | 'on' | 'off'
@@ -98,11 +98,14 @@ export function schedule(item: Item | undefined, ok: boolean, now: number): Item
   return { ...it, reps, ivl, debt, ease: Math.min(2.8, it.ease + 0.03), due: now + ivl * DAY }
 }
 
+/** Adds to today's number of answers. */
+export const countAnswers = (p: Progress, n: number, now: number): Progress =>
+  ({ ...p, days: { ...p.days, [dayKey(now)]: (p.days[dayKey(now)] ?? 0) + n } })
+
 export function record(p: Progress, o: Outcome, now: number): Progress {
   const next: Progress = {
-    ...p,
+    ...countAnswers(p, 1, now),
     items: { ...p.items, [o.key]: { ...schedule(p.items[o.key], o.ok, now), at: now } },
-    days: { ...p.days, [dayKey(now)]: (p.days[dayKey(now)] ?? 0) + 1 },
   }
   if (o.ok) return next
   const { key, tag, given, expected } = o

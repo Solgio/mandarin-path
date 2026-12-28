@@ -18,6 +18,7 @@ import { Icon, type IconName } from './icons'
 import { useAudio, Zh } from './parts'
 import { Session } from './Session'
 import { SettingsPage } from './Settings'
+import { StoryPage } from './StoryPage'
 import { ToneLab } from './ToneLab'
 
 function useRoute() {
@@ -97,6 +98,7 @@ export function App() {
   if (page === 'review' || page === 'repair' || (page === 'practice' && open && STEPS.includes(step))) {
     return <SessionRoute key={route.join('/')} route={route} />
   }
+  if (page === 'practice' && open && step === 'story') return <StoryPage key={id} chapter={chapters[chapterIndex(id)]} />
   if (page === 'test') return <MockTest key={id} level={id === '2' ? 2 : 1} />
 
   function toggleMenu() {

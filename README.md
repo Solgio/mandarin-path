@@ -8,6 +8,7 @@ Learn Mandarin Chinese from zero, in chapters that follow the HSK levels. It run
 
 - **Theory and practice per chapter:** pronunciation, words, grammar, listening, speaking, writing (typing) and a checkpoint. 80% opens the next chapter.
 - **Mixed exercises:** multiple choice, matching, sentence building, gap filling, dictation, typed pinyin, typed characters, speaking.
+- **Stories:** each chapter has a short story made only of words taught so far. Tap a word for its pinyin and meaning, then answer a few questions.
 - **Mistakes shape practice:** each error is saved with its cause (wrong tone, wrong sound, wrong order). It returns in the same session, in later chapters and in spaced review until it is answered correctly twice. Words you confuse become each other's wrong options.
 - **Speaking check:** say a word or sentence and see which syllables were understood. Single syllables are checked for tone from the pitch of your voice.
 - **Tone lab:** records a syllable and draws the pitch of your voice against the target tone, on the device.
@@ -17,7 +18,7 @@ Learn Mandarin Chinese from zero, in chapters that follow the HSK levels. It run
 - **Mock HSK 1 and HSK 2 tests:** timed, with the same parts, number of questions and pass mark as the official sample papers in use since December 2026, writing section of HSK 2 included. All questions are original, and English descriptions stand in for the pictures. Each attempt draws different ones.
 - **Character input without a Chinese keyboard:** type `wohenmang` and pick 我, 很, 忙.
 
-Content so far: HSK 1 complete, with all 300 words of its word list in fourteen chapters, HSK 2 complete, with all 197 words in eleven chapters, and HSK 3 complete, with all 499 words in 24 chapters.
+Content so far: HSK 1 complete, with all 300 words of its word list in fourteen chapters, HSK 2 complete, with all 197 words in eleven chapters, and HSK 3 complete, with all 499 words in 24 chapters. Every chapter has a story.
 
 ## Audio
 
@@ -47,7 +48,7 @@ Every push to `main` is checked and deployed to GitHub Pages.
 | `src/lib` | Storage, speech and pitch detection |
 | `src/ui` | Screens |
 
-**To add a chapter**, write `src/content/ch50.ts` like the others and append it in `src/content/index.ts`. Exercises are generated from it. The tests check that pinyin matches the HSK lists and that no sentence uses a word that has not been taught.
+**To add a chapter**, write `src/content/ch50.ts` like the others, append it in `src/content/index.ts` and add its story to `src/content/stories3.ts`. Exercises are generated from it. The tests check that pinyin matches the HSK lists and that no sentence uses a word that has not been taught.
 
 ## Credits
 

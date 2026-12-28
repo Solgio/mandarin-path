@@ -12,6 +12,7 @@ export const STEPS: { step: Step; title: string; about: string }[] = [
   { step: 'listening', title: 'Listening', about: 'Sentences and a conversation' },
   { step: 'speaking', title: 'Speaking', about: 'Say it and get your pronunciation checked' },
   { step: 'writing', title: 'Writing', about: 'Type in characters' },
+  { step: 'story', title: 'Story', about: 'Read a short story and answer questions' },
   { step: 'checkpoint', title: 'Checkpoint', about: '80% opens the next chapter' },
 ]
 

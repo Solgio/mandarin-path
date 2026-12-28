@@ -114,7 +114,7 @@ function Section({ chapter, number }: { chapter: Chapter; number: number }) {
         </div>
       ) : open ? (
         <a className="card path-row" href={`#/chapter/${chapter.id}`}>
-          <span>{title}<span className="muted small">Passed, open to practise again</span></span>
+          <span>{title}<span className="muted small">{progress.steps[chapter.id]?.story === undefined ? 'Passed, the story is still to read' : 'Passed, open to practise again'}</span></span>
         </a>
       ) : (
         <div className="card path-row">

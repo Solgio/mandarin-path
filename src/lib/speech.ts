@@ -26,11 +26,14 @@ export const audioOn = (settings: Settings, hasVoice: boolean) =>
 export function speak(text: string, rate: number) {
   if (!synth) return
   synth.cancel()
-  const u = new SpeechSynthesisUtterance(text)
-  u.lang = 'zh-CN'
-  if (voice) u.voice = voice
-  u.rate = rate
-  synth.speak(u)
+  // Line by line, because some browsers stop in the middle of a long text.
+  for (const line of text.split('\n')) {
+    const u = new SpeechSynthesisUtterance(line)
+    u.lang = 'zh-CN'
+    if (voice) u.voice = voice
+    u.rate = rate
+    synth.speak(u)
+  }
 }
 
 export const stopSpeaking = () => synth?.cancel()
