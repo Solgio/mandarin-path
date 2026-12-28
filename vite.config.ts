@@ -56,6 +56,6 @@ function strokes(): Plugin {
 export default defineConfig({
   base: './',
   // The stroke data is one large file on purpose: it loads only in the handwriting section.
-  build: { chunkSizeWarningLimit: 1600 },
+  build: { chunkSizeWarningLimit: 2700 },
   plugins: [react(), strokes(), offline()],
 })

@@ -35,8 +35,8 @@ export function comparePinyin(given: string, expected: string, hanzi: string): P
   const got = normalizePinyin(given)
   const want = normalizePinyin(expected)
   let pattern = want
-  if (hanzi.includes('不')) pattern = pattern.replaceAll('bù', 'b[ùú]')
-  if (hanzi.includes('一')) pattern = pattern.replaceAll('yī', 'y[īíì]')
+  if (hanzi.includes('不')) pattern = pattern.replace(/b[ùú]/g, 'b[ùú]')
+  if (hanzi.includes('一')) pattern = pattern.replace(/y[īíì]/g, 'y[īíì]')
   if (new RegExp(`^${pattern}$`, 'u').test(got)) return 'exact'
   return stripTones(got) === stripTones(want) ? 'tones' : 'wrong'
 }

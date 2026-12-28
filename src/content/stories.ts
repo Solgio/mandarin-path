@@ -1,6 +1,7 @@
 import level1 from './stories1'
 import level2 from './stories2'
 import level3 from './stories3'
+import level4 from './stories4'
 import type { Sentence } from './types'
 
 export interface Story {
@@ -31,4 +32,4 @@ function parse(text: string): [string, Story][] {
 }
 
 /** By chapter id. */
-export const stories = new Map([level1, level2, level3].flatMap(parse))
+export const stories = new Map([level1, level2, level3, level4].flatMap(parse))

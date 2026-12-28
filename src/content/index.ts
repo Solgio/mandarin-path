@@ -47,9 +47,49 @@ import { ch46 } from './ch46'
 import { ch47 } from './ch47'
 import { ch48 } from './ch48'
 import { ch49 } from './ch49'
+import { ch50 } from './ch50'
+import { ch51 } from './ch51'
+import { ch52 } from './ch52'
+import { ch53 } from './ch53'
+import { ch54 } from './ch54'
+import { ch55 } from './ch55'
+import { ch56 } from './ch56'
+import { ch57 } from './ch57'
+import { ch58 } from './ch58'
+import { ch59 } from './ch59'
+import { ch60 } from './ch60'
+import { ch61 } from './ch61'
+import { ch62 } from './ch62'
+import { ch63 } from './ch63'
+import { ch64 } from './ch64'
+import { ch65 } from './ch65'
+import { ch66 } from './ch66'
+import { ch67 } from './ch67'
+import { ch68 } from './ch68'
+import { ch69 } from './ch69'
+import { ch70 } from './ch70'
+import { ch71 } from './ch71'
+import { ch72 } from './ch72'
+import { ch73 } from './ch73'
+import { ch74 } from './ch74'
+import { ch75 } from './ch75'
+import { ch76 } from './ch76'
+import { ch77 } from './ch77'
+import { ch78 } from './ch78'
+import { ch79 } from './ch79'
+import { ch80 } from './ch80'
+import { ch81 } from './ch81'
+import { ch82 } from './ch82'
+import { ch83 } from './ch83'
+import { ch84 } from './ch84'
+import { ch85 } from './ch85'
+import { ch86 } from './ch86'
+import { ch87 } from './ch87'
+import { ch88 } from './ch88'
 import hsk1 from './hsk1-list.json'
 import hsk2 from './hsk2-list.json'
 import hsk3 from './hsk3-list.json'
+import hsk4 from './hsk4-list.json'
 import type { Chapter, Sentence, Word } from './types'
 
 export type * from './types'
@@ -63,6 +103,10 @@ export const chapters: Chapter[] = [
   ch7, ch8, ch9, ch10, ch11, ch12, ch21, ch22, ch23, ch24, ch25,
   ch26, ch27, ch28, ch29, ch30, ch31, ch32, ch33, ch34, ch35, ch36, ch37,
   ch38, ch39, ch40, ch41, ch42, ch43, ch44, ch45, ch46, ch47, ch48, ch49,
+  ch50, ch51, ch52, ch53, ch54, ch55, ch56, ch57, ch58, ch59, ch60, ch61,
+  ch62, ch63, ch64, ch65, ch66, ch67, ch68, ch69, ch70, ch71, ch72, ch73,
+  ch74, ch75, ch76, ch77, ch78, ch79, ch80, ch81, ch82, ch83, ch84, ch85,
+  ch86, ch87, ch88,
 ]
 
 export const allWords: Word[] = chapters.flatMap((c) => c.words)
@@ -80,6 +124,7 @@ export const levels: Level[] = [
   { number: 1, name: 'First conversations', list: hsk1 },
   { number: 2, name: 'Everyday life', list: hsk2 },
   { number: 3, name: 'Out and about', list: hsk3 },
+  { number: 4, name: 'Speaking your mind', list: hsk4 },
 ]
 
 export const PUNCTUATION = /[\s，。！？、,.!?;:；：“”"'’…]/g

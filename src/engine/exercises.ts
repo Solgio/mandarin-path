@@ -67,6 +67,9 @@ const checkIndex = new Map<string, Check>(
 const soundIndex = new Map<string, Sound[]>(
   chapters.flatMap((c) => c.sounds.groups.flatMap((g) => g.map((s) => [s.h, g] as const))))
 const soundOf = new Map(allWords.map((w) => [w.h, normalizePinyin(w.p)]))
+/** Words by the characters they contain. */
+const wordsWith = new Map<string, Word[]>()
+for (const w of allWords) for (const c of new Set(w.h)) wordsWith.set(c, [...(wordsWith.get(c) ?? []), w])
 const wordChapter = new Map(chapters.flatMap((c, i) => c.words.map((w) => [w.h, i] as const)))
 
 export function shuffle<T>(list: readonly T[], random: () => number): T[] {
@@ -81,23 +84,34 @@ export function shuffle<T>(list: readonly T[], random: () => number): T[] {
 /** Wrong options: past confusions first, then words that look alike or were taught together. */
 export function distractors(word: Word, ctx: Context, byEar: boolean, count = 3): Word[] {
   const home = wordChapter.get(word.h) ?? 0
-  const score = (w: Word) =>
-    confusion(ctx.progress, word.h, w.h) * 10 +
-    ([...w.h].some((c) => word.h.includes(c)) ? 2 : 0) +
-    (w.h.length === word.h.length ? 1.5 : 0) +
-    (wordChapter.get(w.h) === home ? 1 : 0) +
-    ctx.random() * 2
-  const ranked = allWords
-    .filter((w) => w.h !== word.h && w.en !== word.en && (wordChapter.get(w.h) ?? 0) <= home)
-    .filter((w) => !byEar || soundOf.get(w.h) !== soundOf.get(word.h))
-    .map((w) => [w, score(w)] as const)
-    .sort((a, b) => b[1] - a[1])
+  const sound = soundOf.get(word.h)
+  const related = new Set([...word.h].flatMap((c) => wordsWith.get(c) ?? []))
+  const pool: { w: Word; score: number }[] = []
+  // Words are in the order of the chapters, so the rest of the list is too advanced.
+  for (const w of allWords) {
+    const chapter = wordChapter.get(w.h) ?? 0
+    if (chapter > home) break
+    if (w.h === word.h || w.en === word.en || (byEar && soundOf.get(w.h) === sound)) continue
+    pool.push({
+      w,
+      score: confusion(ctx.progress, word.h, w.h) * 10 +
+        (related.has(w) ? 2 : 0) +
+        (w.h.length === word.h.length ? 1.5 : 0) +
+        (chapter === home ? 1 : 0) +
+        ctx.random() * 2,
+    })
+  }
   const out: Word[] = []
   const seen = new Set<string>()
-  for (const [w] of ranked) {
+  // Only the first few are needed, so the best is taken each time instead of sorting everything.
+  while (out.length < count && pool.length) {
+    let best = 0
+    for (let i = 1; i < pool.length; i++) if (pool[i].score > pool[best].score) best = i
+    const { w } = pool[best]
+    pool[best] = pool[pool.length - 1]
+    pool.pop()
     // Two wrong options must not look alike either, as 这里 and 这儿 or 他们 and 她们 would.
     if (!seen.has(`en ${w.en}`) && !seen.has(`p ${w.p}`)) out.push(w)
-    if (out.length === count) break
     seen.add(`en ${w.en}`).add(`p ${w.p}`)
   }
   return out

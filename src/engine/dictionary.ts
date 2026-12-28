@@ -52,8 +52,14 @@ const keys = new Map(course.map(({ word: { h, p, en } }) => {
 }))
 
 /** Whether typed pinyin starts a sound. A letter typed without its tone mark stands for every tone, and u also for ü. */
-const startsSound = ({ tones, bare }: { tones: string; bare: string }, typed: string) =>
-  typed.length <= tones.length && [...typed].every((c, i) => c === tones[i] || c === bare[i] || (c === 'u' && bare[i] === 'ü'))
+function startsSound({ tones, bare }: { tones: string; bare: string }, typed: string) {
+  if (typed.length > tones.length) return false
+  for (let i = 0; i < typed.length; i++) {
+    const c = typed[i]
+    if (c !== tones[i] && c !== bare[i] && !(c === 'u' && bare[i] === 'ü')) return false
+  }
+  return true
+}
 
 /** Returns a function that gives 0 for the word itself, more for looser matches, undefined for none. */
 function ranker(query: string): (h: string) => number | undefined {

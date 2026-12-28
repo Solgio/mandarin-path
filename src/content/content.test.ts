@@ -40,6 +40,14 @@ describe('course content', () => {
     expect(Object.keys(levels[2].list).filter((h) => !taught.has(h))).toEqual([])
   })
 
+  it('covers the whole HSK 4 list', () => {
+    // The official list has 1,000 entries for 997 words: 重, 空 and 生 are listed twice.
+    // Seven of them, such as 干 and 种, are taught earlier, most with another reading.
+    expect(Object.keys(levels[3].list)).toHaveLength(997)
+    const taught = new Set(allWords.map((w) => w.h))
+    expect(Object.keys(levels[3].list).filter((h) => !taught.has(h))).toEqual([])
+  })
+
   it('has unique grammar check ids', () => {
     const ids = chapters.flatMap((c) => c.grammar.flatMap((g) => g.checks.map((k) => k.id)))
     expect(new Set(ids).size).toBe(ids.length)
