@@ -1,6 +1,7 @@
 import { allWords, chapters, joined, sentencePinyin, tokens, wordByHanzi, type Word } from '../content'
 import * as hsk1 from '../content/mock1'
 import * as hsk2 from '../content/mock2'
+import * as hsk3 from '../content/mock3'
 import { sentenceKey, shuffle } from './exercises'
 import { recordStep, type Outcome, type Progress, type Tag } from './memory'
 import { syllables } from './pinyin'
@@ -10,7 +11,7 @@ import { unlocked } from './session'
  * Practice exams that follow the official sample papers of the HSK in force since December 2026,
  * part by part. English descriptions stand in for the pictures.
  */
-export type MockLevel = 1 | 2
+export type MockLevel = 1 | 2 | 3
 export type Section = 'listening' | 'reading' | 'writing'
 
 export interface Question {
@@ -20,14 +21,17 @@ export interface Question {
   task: string
   audio?: string
   hanzi?: string
+  /** Left out where the real test shows no pinyin. */
   p?: string
   text?: string
   /** A question about the text, asked in Chinese. */
-  ask?: { label: string; p: string }
+  ask?: { label: string; p?: string }
   /** A character shown without some of its strokes, inside its word. */
   incomplete?: { word: string; char: string; strokes: [number, number] }
   /** Whether the answer is a character to write rather than an option to pick. */
   write?: boolean
+  /** Words to put in order. Each option is then a right answer. */
+  tiles?: string[]
   options: { label: string; p?: string; zh?: boolean; right: boolean }[]
   reveal: { hanzi: string; p: string; en: string }
   /** The course item it tests, if there is one, so that a mistake can go to the notebook. */
@@ -49,6 +53,7 @@ interface Exam {
 export const EXAMS: Record<MockLevel, Exam> = {
   1: { minutes: 35, sections: { listening: 20, reading: 20 }, id: 'mock1' },
   2: { minutes: 55, sections: { listening: 25, reading: 25, writing: 10 }, id: 'mock2' },
+  3: { minutes: 78, sections: { listening: 30, reading: 30, writing: 10 }, id: 'mock3' },
 }
 export const fullMarks = (level: MockLevel) => Object.keys(EXAMS[level].sections).length * 100
 
@@ -64,6 +69,7 @@ function deck<T>(list: readonly T[], random: () => number) {
 }
 
 export function buildMock(level: MockLevel, random: () => number, audio: boolean): Question[] {
+  if (level === 3) return assemble(paper3(random), audio)
   const bank = level === 1 ? hsk1 : hsk2
   // Some questions written for the test are also in a chapter; the same sentence must not come twice.
   const own = new Set([
@@ -73,8 +79,7 @@ export function buildMock(level: MockLevel, random: () => number, audio: boolean
   const sentences = deck(
     chapters.flatMap((c, chapter) => (c.level === level ? c.sentences.filter((s) => !own.has(bare(s.t))).map((s) => ({ s, chapter })) : [])), random)
   const replies = deck(bank.replies, random)
-  const mixed = (answers: Row, chinese: boolean) =>
-    shuffle(answers.map((a, i) => ({ ...(chinese ? zh(a) : { label: a }), right: i === 0 })), random)
+  const mixed = mixer(random)
 
   /** A sentence of the course and three meanings, where the real test has pictures. */
   const meaning = (n: number, byEar: boolean): Draft[] => sentences(n).map(({ s, chapter }) => {
@@ -121,7 +126,7 @@ export function buildMock(level: MockLevel, random: () => number, audio: boolean
     }
   })
   const character = (n: number): Draft[] => deck(hsk2.missing, random)(n).map(([t, char, en]) => ({
-    hanzi: joined(t).replace(char, '（　）'), p: sentencePinyin(t), text: `The missing character is said ${charSound(char)}`, write: true,
+    hanzi: joined(t).replace(char, '（　）'), p: sentencePinyin(t), text: `The missing character is said ${charSound(t, char)}`, write: true,
     options: [{ label: char, zh: true, right: true }],
     reveal: { hanzi: joined(t), p: sentencePinyin(t), en }, tag: 'character',
   }))
@@ -129,7 +134,7 @@ export function buildMock(level: MockLevel, random: () => number, audio: boolean
   const hear = 'What does the speaker say?'
   const twoPeople = 'Listen to the two people. Which sentence is right?'
   const atEnd = 'Listen, then answer the question you hear at the end.'
-  const paper: [Section, string, Draft[]][] = level === 1 ? [
+  const paper: Paper = level === 1 ? [
     ['listening', hear, meaning(5, true)],
     ['listening', 'Listen to the question. Which reply fits?', reply(5, true)],
     ['listening', twoPeople, exchange(5)],
@@ -149,11 +154,71 @@ export function buildMock(level: MockLevel, random: () => number, audio: boolean
     ['writing', 'One character is not complete. Which part is missing?', component(5)],
     ['writing', 'Write the missing character.', character(5)],
   ]
+  return assemble(paper, audio)
+}
+
+type Paper = [Section, string, Draft[]][]
+
+/** The first answer of a row is the right one. */
+const mixer = (random: () => number) => (answers: Row, chinese: boolean) =>
+  shuffle(answers.map((a, i) => ({ ...(chinese ? zh(a) : { label: a }), right: i === 0 })), random)
+
+/** Numbers the parts of each section, and leaves out listening where there is no voice. */
+function assemble(paper: Paper, audio: boolean): Question[] {
   return paper
     .map(([section, task, questions], i) =>
       questions.map((q): Question => ({ ...q, section, task, part: paper.slice(0, i + 1).filter((x) => x[0] === section).length })))
     .flat()
     .filter((q) => audio || q.section !== 'listening')
+}
+
+/** From HSK 3 on, the test shows no pinyin; it comes with the corrections at the end. */
+function paper3(random: () => number): Paper {
+  const mixed = mixer(random)
+  const options = (answers: Row) => mixed(answers, true).map(({ label, right }) => ({ label, right, zh: true }))
+  const split = (t: string) => t.split('/').map((l) => l.trim())
+  const shown = (lines: string[], en: string) => ({ hanzi: lines.map(joined).join(' '), p: lines.map(sentencePinyin).join(' — '), en })
+  const draw = (list: Row[], n: number) => deck(list, random)(n)
+
+  const heard = (list: Row[], n: number): Draft[] => draw(list, n).map(([t, q, a, b, c, en]) => ({
+    audio: [...split(t).map(joined), `问：${joined(q)}`].join('\n'), options: options([a, b, c]), reveal: shown([...split(t), q], en), tag: 'listening',
+  }))
+  const gap = (list: Row[], n: number): Draft[] => draw(list, n).map(([t, a, b, c, en]) => ({
+    hanzi: split(t).map((l, i, all) => (all.length > 1 ? `${'AB'[i]}：` : '') + joined(l)).join('\n'), options: options([a, b, c]), reveal: shown(split(t.replace('___', a)), en), tag: 'grammar',
+  }))
+  const about = (t: string, [q, a, b, c]: Row, en: string): Draft => ({
+    hanzi: joined(t), ask: { label: joined(q) }, options: options([a, b, c]), reveal: shown([t], en), tag: 'meaning',
+  })
+  /** Sentences of the course in pieces. Their other right orders count as well. */
+  const order = (n: number): Draft[] =>
+    deck(chapters.flatMap((c, chapter) => (c.level === 3 ? c.sentences.map((s) => ({ s, chapter })) : [])), random)(Infinity)
+      .filter(({ s }) => { const n = tokens(s.t).length; return n >= 5 && n <= 9 })
+      .slice(0, n)
+      .map(({ s, chapter }) => ({
+        text: s.en, tiles: shuffle(tokens(s.t), random), options: [s.t, ...(s.alt ?? [])].map((t) => ({ label: bare(t), right: true })),
+        reveal: shown([s.t], s.en), key: sentenceKey(s, 'build'), chapter, tag: 'order',
+      }))
+
+  return [
+    ['listening', 'Listen to the two people. Which sentence is right?', draw(hsk3.exchanges, 10).map(([a, b, ...answers]) => ({
+      audio: `${joined(a)}\n${joined(b)}`, options: mixed(answers, false), reveal: shown([a, b], answers[0]), tag: 'listening',
+    }))],
+    ['listening', 'Listen, then answer the question you hear at the end.', [...heard(hsk3.short, 5), ...heard(hsk3.long, 5)]],
+    ['listening', 'Listen to one person, then answer the question you hear at the end.', heard(hsk3.talks, 10)],
+    ['reading', 'Which reply fits?', draw(hsk3.replies, 10).map(([q, a, b, c, en]) => ({
+      hanzi: joined(q), options: options([a, b, c]), reveal: shown([q, a], en), tag: 'meaning',
+    }))],
+    ['reading', 'Which word fits the gap?', [...gap(hsk3.gaps, 5), ...gap(hsk3.gapTalks, 5)]],
+    ['reading', 'Read the text and answer the question.', [
+      ...draw(hsk3.texts, 6).map(([t, q, a, b, c, en]) => about(t, [q, a, b, c], en)),
+      ...draw(hsk3.longTexts, 2).flatMap((r) => [about(r[0], r.slice(1, 5), r[9]), about(r[0], r.slice(5, 9), r[9])]),
+    ]],
+    ['writing', 'Write the missing character.', draw(hsk3.missing, 5).map(([t, char, en]) => ({
+      hanzi: joined(t).replace(char, '（　）'), text: `The missing character is said ${charSound(t, char)}`, write: true,
+      options: [{ label: char, zh: true, right: true }], reveal: shown([t], en), tag: 'character',
+    }))],
+    ['writing', 'Put all the words in order.', order(5)],
+  ]
 }
 
 /** Every character of the course with its sound, for typing a single character. */
@@ -169,7 +234,11 @@ export const characterLexicon: Word[] = (() => {
   }
   return [...seen.values()]
 })()
-const charSound = (char: string) => characterLexicon.find((c) => c.h === char)!.p
+/** How a character is said in the word it belongs to: 相 is xiāng in 相信 but xiàng in 照相. */
+export function charSound(sentence: string, char: string) {
+  const word = wordByHanzi.get(tokens(sentence).find((w) => w.includes(char))!)!
+  return syllables(word.p)[word.h.indexOf(char)].text.replace(/[^\p{L}]/gu, '').toLowerCase()
+}
 
 /** The chosen label or written character per question; undefined where nothing was given. */
 export type Answers = (string | undefined)[]

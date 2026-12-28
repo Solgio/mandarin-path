@@ -13,6 +13,7 @@ import { Dictionary } from './Dictionary'
 import { Home } from './Home'
 import { Listen } from './Listen'
 import { Mistakes } from './Mistakes'
+import { EXAMS, type MockLevel } from '../engine/mock'
 import { MockTest } from './MockTest'
 import { ProgressPage } from './ProgressPage'
 import { Icon, type IconName } from './icons'
@@ -101,7 +102,7 @@ export function App() {
     return <SessionRoute key={route.join('/')} route={route} />
   }
   if (page === 'practice' && open && step === 'story') return <StoryPage key={id} chapter={chapters[chapterIndex(id)]} />
-  if (page === 'test') return <MockTest key={id} level={id === '2' ? 2 : 1} />
+  if (page === 'test') return <MockTest key={id} level={id in EXAMS ? (Number(id) as MockLevel) : 1} />
 
   function toggleMenu() {
     localStorage.setItem(MENU_KEY, folded ? 'open' : 'folded')

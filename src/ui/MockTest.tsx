@@ -55,6 +55,8 @@ function Intro({ level, audio, onStart }: { level: MockLevel; audio: boolean; on
           <li>You see the right answers only at the end.</li>
           <li>You cannot go back to an earlier question.</li>
           <li>Where the real test shows pictures, you get short descriptions in English.</li>
+          {level === 3 && <li>As in the real test, there is no pinyin.</li>}
+          {level === 3 && <li>The last five questions differ from the real test: there you write your own sentence about a picture, here you put words in order, because the app cannot mark free sentences.</li>}
         </ul>
         <p className="muted">It uses the words of all HSK {level} chapters, so it makes most sense after the last one. The questions change every time.</p>
         {best !== undefined && <p><strong>Your best result: {Math.round(best * max)} of {max}</strong></p>}
@@ -149,7 +151,7 @@ function Paper({ level, test, onFinish }: { level: MockLevel; test: Question[]; 
         {q.hanzi && (
           <div className="paper-zh">
             <p className={q.ask ? 'paper-text' : 'prompt-zh long'}><Zh>{q.hanzi}</Zh></p>
-            <p><Pinyin p={q.p!} /></p>
+            {q.p && <p><Pinyin p={q.p} /></p>}
           </div>
         )}
         {q.incomplete && (
@@ -158,9 +160,9 @@ function Paper({ level, test, onFinish }: { level: MockLevel; test: Question[]; 
             <IncompleteWord {...q.incomplete} />
           </div>
         )}
-        {q.ask && <div className="paper-zh"><p className="prompt-text"><Zh>{q.ask.label}</Zh></p><p className="small"><Pinyin p={q.ask.p} /></p></div>}
+        {q.ask && <div className="paper-zh"><p className="prompt-text"><Zh>{q.ask.label}</Zh></p>{q.ask.p && <p className="small"><Pinyin p={q.ask.p} /></p>}</div>}
         {q.text && <p className="prompt-text">{q.text}</p>}
-        {q.write ? <WriteCharacter value={chosen ?? ''} onChange={(v) => setChosen(v || undefined)} onEnter={next} /> : (
+        {q.write ? <WriteCharacter value={chosen ?? ''} onChange={(v) => setChosen(v || undefined)} onEnter={next} /> : q.tiles ? <Pieces tiles={q.tiles} onChange={setChosen} /> : (
         <div className={q.incomplete ? 'options short' : 'options'}>
           {q.options.map((o) => (
             <button key={o.label} type="button" className={`option ${chosen === o.label ? 'chosen' : ''}`} aria-pressed={chosen === o.label} onClick={() => setChosen(o.label)}>
@@ -173,6 +175,25 @@ function Paper({ level, test, onFinish }: { level: MockLevel; test: Question[]; 
         {!chosen && <button type="button" className="link" onClick={next}>Skip this question</button>}
       </div>
     </div>
+  )
+}
+
+/** Words to tap into the right order. An answer counts only once every word is used. */
+function Pieces({ tiles, onChange }: { tiles: string[]; onChange: (value: string | undefined) => void }) {
+  const [picked, setPicked] = useState<number[]>([])
+  const pick = (next: number[]) => {
+    setPicked(next)
+    onChange(next.length === tiles.length ? next.map((i) => tiles[i]).join('') : undefined)
+  }
+  const tile = (i: number, next: number[]) => <button key={i} type="button" className="tile" onClick={() => pick(next)}><Zh>{tiles[i]}</Zh></button>
+  return (
+    <>
+      <div className="tray" aria-label="Your sentence">
+        {!picked.length && <span className="muted small">Tap the words below to build the sentence</span>}
+        {picked.map((i) => tile(i, picked.filter((x) => x !== i)))}
+      </div>
+      <div className="tiles">{tiles.map((_, i) => (picked.includes(i) ? null : tile(i, [...picked, i])))}</div>
+    </>
   )
 }
 
