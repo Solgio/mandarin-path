@@ -19,8 +19,8 @@ describe('dictionary', () => {
     expect(all).toHaveLength(chapters.flatMap((c) => c.words).length)
   })
 
-  it('finds every word by its characters, pinyin and meaning', () => {
-    for (const { word } of all) {
+  it.each([1, 2, 3, 4])('finds every word of HSK %i by its characters, pinyin and meaning', (level) => {
+    for (const { word } of all.filter((e) => e.chapter.level === level)) {
       expect(find(word.h)[0], word.h).toBe(word.h)
       expect(find(word.p), word.p).toContain(word.h)
       expect(find(word.p.normalize('NFD').replace(/[\u0300\u0301\u0304\u030c]/g, '').normalize('NFC')), word.p).toContain(word.h)

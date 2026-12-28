@@ -11,6 +11,7 @@ import { stopSpeaking } from '../lib/speech'
 import { ChapterPage } from './Chapter'
 import { Dictionary } from './Dictionary'
 import { Home } from './Home'
+import { Listen } from './Listen'
 import { Mistakes } from './Mistakes'
 import { MockTest } from './MockTest'
 import { ProgressPage } from './ProgressPage'
@@ -109,7 +110,7 @@ export function App() {
 
   if (page === 'write' && ((step && open) || id === 'review')) return <WriteRoute key={route.join('/')} route={route} />
 
-  const view = page === 'chapter' && open ? 'chapter' : page === 'write' && open ? 'write-chapter' : ['write', 'words', 'mistakes', 'tones', 'settings', 'progress'].includes(page) ? page : 'home'
+  const view = page === 'chapter' && open ? 'chapter' : page === 'write' && open ? 'write-chapter' : ['write', 'words', 'listen', 'mistakes', 'tones', 'settings', 'progress'].includes(page) ? page : 'home'
   return (
     <div className={folded ? 'shell folded' : 'shell'}>
       <Header />
@@ -130,6 +131,7 @@ export function App() {
           : view === 'write-chapter' ? <WriteChapter key={id} chapter={chapters[chapterIndex(id)]} />
           : view === 'write' ? <WriteHome />
           : view === 'words' ? <Dictionary />
+          : view === 'listen' ? <Listen />
           : view === 'mistakes' ? <Mistakes />
           : view === 'tones' ? <ToneLab />
           : view === 'settings' ? <SettingsPage />

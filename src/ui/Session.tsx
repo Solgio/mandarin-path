@@ -4,6 +4,7 @@ import { PASS, record, recordStep, type Outcome, type Step } from '../engine/mem
 import { dueKeys, passLevel, requeue } from '../engine/session'
 import { getProgress, update } from '../lib/store'
 import { Answer } from './Answer'
+import { CharacterParts } from './CharacterParts'
 import { Icon } from './icons'
 import { go, Grid, Pinyin, PlayButton, ReportButton, useAudio, Zh } from './parts'
 import { DialoguePlayer } from './DialoguePlayer'
@@ -166,6 +167,7 @@ export function Session({ title, back, queue: initial, chapter, step, more, skip
             <Grid hanzi={ex.word.h} />
             <p className="intro-pinyin"><Pinyin p={ex.word.p} /> <PlayButton text={ex.word.h} /></p>
             <p className="intro-en">{ex.word.en}</p>
+            <CharacterParts word={ex.word.h} />
           </div>
         ) : (
           <>

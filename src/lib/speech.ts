@@ -68,3 +68,39 @@ export function recognize(): { result: Promise<string[]>; cancel: () => void } {
   })
   return { result, cancel: () => r.abort() }
 }
+
+/**
+ * Says texts in turn, with a pause after each. `lang` picks the voice. Returns a function that stops it.
+ * `onDone` is called only when it was not stopped.
+ */
+export function speakSequence(parts: { text: string; lang: 'zh-CN' | 'en-US'; rate: number; pause: number }[], onDone: () => void) {
+  let stopped = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  // Kept here, because some browsers drop an utterance nobody refers to, and its end is never reported.
+  let current: SpeechSynthesisUtterance | undefined
+  synth?.cancel()
+  const next = (i: number) => {
+    if (stopped) return
+    const part = parts[i]
+    if (!part) return onDone()
+    if (!synth) return
+    const u = (current = new SpeechSynthesisUtterance(part.text))
+    u.lang = part.lang
+    if (part.lang === 'zh-CN' && voice) u.voice = voice
+    u.rate = part.rate
+    const go = () => {
+      if (stopped || current !== u) return
+      current = undefined
+      timer = setTimeout(() => next(i + 1), part.pause)
+    }
+    u.onend = go
+    u.onerror = go
+    synth.speak(u)
+  }
+  next(0)
+  return () => {
+    stopped = true
+    clearTimeout(timer)
+    synth?.cancel()
+  }
+}

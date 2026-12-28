@@ -5,6 +5,7 @@ import {
 } from '../engine/dictionary'
 import { unlocked } from '../engine/session'
 import { useProgress } from '../lib/store'
+import { CharacterParts } from './CharacterParts'
 import { Example, Pinyin, PlayButton, Zh } from './parts'
 
 const LEVELS: Record<Knowledge, string> = { again: 'To fix', learning: 'Learning', known: 'Known', new: 'Not practised' }
@@ -93,6 +94,7 @@ function Details({ entry }: { entry: Entry }) {
         {open ? <a href={`#/chapter/${chapter.id}`}>{place}</a> : <span className="muted">{place}</span>}
         {open && <a href={`#/write/${chapter.id}/${chapter.words.indexOf(word)}`}>Write it by hand</a>}
       </div>
+      <CharacterParts word={word.h} />
       <ul className="plain">
         {wordExamples(progress, entry).map((s) => <Example key={joined(s)} s={s} />)}
       </ul>

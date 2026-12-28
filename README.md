@@ -17,6 +17,8 @@ Learn Mandarin Chinese from zero, in chapters that follow the HSK levels. It run
 - **“This looks wrong”:** mark an odd sentence or answer while you study. The Mistakes page lists all marks, ready to copy.
 - **Progress page:** new words per week, reviews in the coming days, words and chapters per level, best mock test results, weakest areas.
 - **Dictionary:** the words learned so far, searchable by characters, pinyin (with or without tones) or English. Each has example sentences and shows how well every skill is known.
+- **Parts of a character:** new words and the dictionary show what a character is made of, for example 妈 from 女 (woman) and the sound of 马.
+- **Listen without looking:** plays the words, sentences, conversations or stories of your chapters one after another, with or without English.
 - **Mock HSK 1 and HSK 2 tests:** timed, with the same parts, number of questions and pass mark as the official sample papers in use since December 2026, writing section of HSK 2 included. All questions are original, and English descriptions stand in for the pictures. Each attempt draws different ones.
 - **Character input without a Chinese keyboard:** type `wohenmang` and pick 我, 很, 忙.
 
@@ -55,5 +57,7 @@ Every push to `main` is checked and deployed to GitHub Pages.
 ## Credits
 
 Handwriting uses [Hanzi Writer](https://github.com/chanind/hanzi-writer) (MIT). Its stroke data comes from [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) and is under the Arphic Public License, which is shipped with the app as `ARPHICPL.TXT`. The build includes only the characters of the course.
+
+The explanations of characters come from the same project's dictionary, under the LGPL (see `src/content/character-parts.LICENSE`).
 
 The HSK word lists and the character readings come from [complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary) (MIT, see `src/content/hsk1-list.LICENSE`). Its HSK 3 list was compared with three other copies of the official list, and 12 missing entries were added. Its HSK 4 list was compared in the same way, and 25 missing words were added.

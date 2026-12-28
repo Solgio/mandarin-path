@@ -62,7 +62,10 @@ export function Home() {
           </p>
         )}
 
-        <a className="to-progress" href="#/progress">See your progress</a>
+        <p className="home-links">
+          <a className="to-progress" href="#/progress">See your progress</a>
+          <a href="#/listen">Listen without looking</a>
+        </p>
 
         <p className="legend">
           <span className="muted">Tones</span>

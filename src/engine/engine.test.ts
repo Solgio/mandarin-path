@@ -157,16 +157,17 @@ describe('exercises', () => {
     expect(grade(write, '你认识很高兴')).toMatchObject({ ok: false, tag: 'order' })
   })
 
-  it('accepts its own answer for every exercise in the course', () => {
+  it.each([1, 2, 3, 4])('accepts its own answer for every exercise of HSK %i', (level) => {
+    const own = chapters.filter((c) => c.level === level)
     for (const strong of [false, true]) {
       const p = emptyProgress()
       const keys = [
-        ...chapters.flatMap((c) => c.sentences.flatMap((s) =>
+        ...own.flatMap((c) => c.sentences.flatMap((s) =>
           ['build', 'listen', 'write', 'speak'].map((k) => `s|${s.t.replaceAll(' ', '')}|${k}`))),
-        ...allWords.flatMap((w) => ['read', 'listen', 'pinyin', 'recall'].map((k) => `w|${w.h}|${k}`)),
-        ...chapters.flatMap((c) => c.grammar.flatMap((g) => g.checks.map((k) => `g|${k.id}`))),
-        ...chapters.flatMap((c) => c.sounds.groups.flat().map((s) => `p|${s.h}`)),
-        ...chapters.flatMap((c) => c.dialogue.questions.map((_, i) => `d|${c.id}|${i}`)),
+        ...own.flatMap((c) => c.words).flatMap((w) => ['read', 'listen', 'pinyin', 'recall'].map((k) => `w|${w.h}|${k}`)),
+        ...own.flatMap((c) => c.grammar.flatMap((g) => g.checks.map((k) => `g|${k.id}`))),
+        ...own.flatMap((c) => c.sounds.groups.flat().map((s) => `p|${s.h}`)),
+        ...own.flatMap((c) => c.dialogue.questions.map((_, i) => `d|${c.id}|${i}`)),
       ]
       for (const key of keys) {
         if (strong) p.items[key] = { reps: 5, lapses: 0, ivl: 9, ease: 2.3, due: 0, debt: 0 }
